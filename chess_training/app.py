@@ -180,7 +180,11 @@ def get_stats(conn: DbConn) -> dict:
 def _mate_config() -> dict:
     # PLACEHOLDER (mate_mode_spec open question "Default level selection"): all five levels.
     section = load_config().get("mate_mode") or {}
-    return {"default_levels": parse_levels(section.get("default_levels", LEVELS))}
+    return {
+        "default_levels": parse_levels(section.get("default_levels", LEVELS)),
+        # Auto-next (the user's request, 2026-12-18): pause after a solve before the next puzzle.
+        "auto_next_delay_ms": int(section.get("auto_next_delay_ms", 1500)),
+    }
 
 
 def get_mate_config() -> dict:
@@ -206,6 +210,7 @@ def get_mate_levels(cfg: MateConfig) -> dict:
     return {
         "levels": [{"level": lv, "label": level_label(lv)} for lv in LEVELS],
         "default_levels": cfg["default_levels"],
+        "auto_next_delay_ms": cfg.get("auto_next_delay_ms", 1500),
     }
 
 

@@ -14,6 +14,14 @@
   <main>
     <section class="board-col">
       <div id="board" class="board"></div>
+      <!-- Under the board, so it stays in reach when the side panel stacks below on a phone. -->
+      <div class="actions">
+        <button id="next" type="button">Next position</button>
+        <label id="auto-next-label" class="auto-next" hidden>
+          <input type="checkbox" id="auto-next">
+          Auto-next <span class="small">(after a solve)</span>
+        </label>
+      </div>
     </section>
     <section class="side">
       <!-- Two modes (mate_mode_spec §1). PLACEHOLDER (open question): buttons at the top, level
@@ -33,7 +41,6 @@
         <input type="checkbox" id="show-all">
         <span id="show-all-text">Show all acceptable moves</span>
       </label>
-      <button id="next" type="button">Next position</button>
     </section>
   </main>
   <script type="module" src="/static/app.js"></script>

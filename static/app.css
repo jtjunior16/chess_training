@@ -19,8 +19,33 @@ main {
   width: min(90vw, 560px);
   height: min(90vw, 560px);
 }
+.board-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.auto-next {
+  cursor: pointer;
+  user-select: none;
+}
 .side {
   width: 340px;
+}
+/* Phones: less padding so the board and the button under it fit without scrolling sideways. */
+@media (max-width: 640px) {
+  main {
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+  .side {
+    width: min(90vw, 560px);
+  }
 }
 h1 {
   font-size: 1.4rem;
