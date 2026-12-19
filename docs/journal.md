@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (reports: the games sample)
+- `scripts/get_games.py` streams the November 2026 Lichess games file and stops after 100,000 games: 9–10 s here (the earlier 4 s test only counted games, without parsing). Saved as Parquet, 4.3 MB. The checksum of the games' text was the same on every run, so it pins the sample.
+- Lichess move text carries `{ [%clk …] }` and sometimes `[%eval …]` comments and `?!` marks; they are stripped before the SAN is kept. 3,827 games end before move 20 (a few have no moves at all), so later move numbers rest on slightly fewer games.
+- This sample's speeds (blitz 45%, bullet 36%, rapid 17%) differ a little from the first test's Event counts, which kept tournament games apart.
+
 ## 2026-12-18 (HTTPS certificate fix)
 - Testing a stream of the Lichess games file for the planned report failed: Python rejected database.lichess.org's chain ("certificate has expired") while curl was fine. The leaf certificate is valid (2026-11-07 to 2027-02-05, Let's Encrypt YE2); Python's default store didn't chain it. GitHub still verified. `scripts/get_puzzles.py` would have failed the same way on its next download.
 - Fix: all downloads go through `chess_training/download.open_url`, which verifies against certifi. Checked live against all four download URLs (1 KB each).

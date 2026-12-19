@@ -202,3 +202,12 @@ mate_mode:
     5: all                   # level 5 = mate in 5 or more
   seed: 20261218             # fixed so the import can be reproduced (decided, §6)
   new_puzzles_in_main_game: false   # PLACEHOLDER (open question): true lets the analysis score them and the game serve them
+
+games:
+  # Real games for the reports (specs/reports_spec.md §3). The Lichess games database (CC0).
+  # Fetch with: uv run python scripts/get_games.py  (streams only the first n_games, ~4 s)
+  url: https://database.lichess.org/standard/lichess_db_standard_rated_{month}.pgn.zst
+  month: 2026-11              # PLACEHOLDER (open question "which games"): one pinned month
+  n_games: 100000             # decided by the user, 2026-12-18 (about ±0.3 points per share)
+  plies: 20                   # moves kept per game: 10 per side (open question "how many moves")
+  sha256: 3413636a0b5ee410e56acba403583490616ecd072b96afbdf3025731efe0da0e  # PLACEHOLDER (open question "pinning"): checksum of the games' text
