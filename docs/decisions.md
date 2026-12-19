@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: Checkmate-only puzzles are kept out of the main game by one rule, checked in two places
+Asked: Spec §5 says newly imported mate puzzles get no analysis and are never served in the find-a-good-move game. How is that guaranteed? (The user asked for the guarantee to be spelled out.)
+Chose (Claude, flagged in the PR): `pools.in_main_game()` is the single rule: a position is left out when it has a `mate_puzzle` source and no `opening` or `puzzle` source. The batch analysis (`pending`, `terminal_positions`, `progress`) and the game (`playable_ids`, `is_playable`) both apply it, so the game wouldn't serve one even if it had scores. A first version required a main-game source, which also dropped source-less positions (only test rows have none); it was narrowed so nothing but checkmate-only positions changes. The spec's placeholder ("running the analysis would make them playable with no code change") is met by a config switch, `mate_mode.new_puzzles_in_main_game`, rather than by the analysis alone. The import's seeded draw ranks puzzles by a keyed hash of their id, so the sample is the same however the dump is chunked.
+Why: Relying only on "no scores, so not served" would let one stray analysis run leak 26k puzzles into the main game. Two independent checks, one rule, and tests on both paths make the guarantee hold.
+
 ## 2026-12-18: Mate solution lines live on position_sources, and only mate puzzles get one
 Asked: Checkmate mode needs each puzzle's solution line (mate_mode_spec §4). Where should it be stored, and for which puzzles? The spec leaves the schema to Claude Code.
 Chose (Claude, flagged in the PR): Two nullable columns on `position_sources` (migration 0005): `puzzle_solution` (UCI moves after the opponent's first move) and `mate_in`, with a check that a mate in N has 2N − 1 moves. Only sources with a mateIn tag are filled. New checkmate-only puzzles get their own source value, `mate_puzzle`. Downgrade refuses to run while `mate_puzzle` rows exist, rather than deleting them.

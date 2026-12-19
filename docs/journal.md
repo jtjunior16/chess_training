@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (checkmate mode, part 2: importing new mate puzzles)
+- Imported 25,785 new mate puzzles in 50 s (5,000 each for 1–4, all 5,785 of 5+); none failed the line checks. They sit on 25,746 new positions: 39 puzzles share a board with another new one, and none matched a board already in the bank. The bank now has 38,463 positions.
+- Checked on the real data that they stay out of the main game: the analysis queue is 0, the game serves 12,715 positions, and the progress line still reads "All 12,715 positions done".
+- The first version of the main-game rule broke two analysis tests whose positions have no source rows. Narrowed the rule to "has a mate_puzzle source and no main-game source", so nothing else changes.
+
 ## 2026-12-18 (checkmate mode, part 1: solution lines)
 - Migration 0005 adds `puzzle_solution` and `mate_in` to `position_sources`. The backfill reads the 300 MB dump in about 20 s and filled all 1,848 bank mate puzzles: every Lichess line was legal, ended in mate and matched its tag. The 42 mates of 5+ are 5: 32, 6: 7, 8: 1, 9: 2.
 - PR 3 (the mode itself) is being built in parallel by a forked agent in its own git worktree under `.claude/worktrees/`. That folder isn't gitignored, and ruff scans it, so stage by file name and lint with `--exclude .claude`.
