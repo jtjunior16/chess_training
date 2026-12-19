@@ -18,7 +18,7 @@ _**Last revised** is the `Last revised` line at the top of each spec (ISO 8601 l
 
 | Date | Event | Status after | PR |
 |---|---|---|---|
-| 2026-12-18T21:12-08:00 | Created in the dev tab from the user's decisions (the user chose this over the design chat): a Reports tab separate from playing; the first report, which piece type moves at each move number (1–10 per side); two sources, real Lichess games and the bank's book lines; filters for piece type and colour; three views (multi-line chart, heatmap table, 100% stacked bars); 100,000 games. Open, with placeholders: which games and how they're pinned, speed/rating filters, castling, "both colours", which book lines, move count, defaults, chart library, tab layout, remembering choices. | ready | this PR |
+| 2026-12-18T21:12-08:00 | Created in the dev tab from the user's decisions (the user chose this over the design chat): a Reports tab separate from playing; the first report, which piece type moves at each move number (1–10 per side); two sources, real Lichess games and the bank's book lines; filters for piece type and colour; three views (multi-line chart, heatmap table, 100% stacked bars); 100,000 games. Open, with placeholders: which games and how they're pinned, speed/rating filters, castling, "both colours", which book lines, move count, defaults, chart library, tab layout, remembering choices. | ready | #42 |
 
 ## mate_mode_spec.md
 
