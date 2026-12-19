@@ -1,8 +1,8 @@
 # Status
-_Last saved: 2026-12-18 20:34 · Overwritten in every PR, and by /project-format-toolkit:save-state when something changed since the last PR._
+_Last saved: 2026-12-18 20:53 · Overwritten in every PR, and by /project-format-toolkit:save-state when something changed since the last PR._
 
 ## Where things stand
-- The page has two modes, toggled at the top. **Checkmate** (specs/mate_mode_spec.md): mate-in-N puzzles from the selected levels (1, 2, 3, 4, 5+), judged by the Lichess rule, with the defender's replies from the stored solution; a wrong move ends the puzzle and shows the solution. **Find a good move**: the game plays from the position bank: `uv run --env-file .env uvicorn chess_training.app:app --reload`, then open http://localhost:8000 (`?id=<n>` for one position). A random bank position; after the move: the verdict, the count of acceptable moves, arrows for up to 3 of them, a "show all" toggle, and the 2nd-best move in red in only-move positions (move acceptance §8). No engine runs while playing, and there is no "only good move" checkbox. Win-% losses show one decimal ("lost 5.2 win-%"). Attempts aren't recorded yet.
+- The page has two modes, toggled at the top. **Checkmate** (specs/mate_mode_spec.md): mate-in-N puzzles from the selected levels (1, 2, 3, 4, 5+), judged by the Lichess rule, with the defender's replies from the stored solution; a wrong move ends the puzzle and shows the solution. An **Auto-next** checkbox loads the next puzzle 1.5 s after a solve (never after a mistake). The Next button sits under the board. **Find a good move**: the game plays from the position bank: `uv run --env-file .env uvicorn chess_training.app:app --reload`, then open http://localhost:8000 (`?id=<n>` for one position). A random bank position; after the move: the verdict, the count of acceptable moves, arrows for up to 3 of them, a "show all" toggle, and the 2nd-best move in red in only-move positions (move acceptance §8). No engine runs while playing, and there is no "only good move" checkbox. Win-% losses show one decimal ("lost 5.2 win-%"). Attempts aren't recorded yet.
 - Stack: FastAPI + python-chess, Postgres 16 in Docker, Stockfish 19 (pinned, `scripts/get_stockfish.py`) used only by the batch analysis, chessground 9.2.1 from a CDN. License GPL-3.0-or-later.
 - Position bank: 7,717 opening and 5,000 puzzle positions, plus 25,746 checkmate-mode-only positions (25,785 mate puzzles, never analysed or served in the main game; `pools.in_main_game()`). The full analysis finished on 2026-11-11: every position with legal moves (12,715) is scored. The 2 checkmate boards are never served.
 - Specs in `specs/`: challenge mode = **ready**; checkmate mode (`mate_mode_spec.md`, mate in 1/2/3/4/5+) = **in progress** (everything under Decided built: solution lines, 25,785 new checkmate-only puzzles, the mode in the API and page; open questions on placeholders); position pipeline = **in progress** (step 6 part 1 of 3 built); move acceptance = **in progress** (everything built; G = L = 5 decided and in `config.yaml`); scoring = **in progress** (built, with blunder_line 15 and four difficulty buckets; the "only good move" claim removed, its column dropped by migration 0004; recording real moves and the Stats page are step 6 parts 2 and 3). `specs/spec_log.md` has the history.
@@ -13,10 +13,11 @@ _Last saved: 2026-12-18 20:34 · Overwritten in every PR, and by /project-format
 - None.
 
 ## Next steps
-1. Play-test checkmate mode in a browser (it was checked over HTTP only), and the find-a-good-move game, whose page script was restructured into two modes.
+1. Play-test in a browser, including a phone-width window: checkmate mode with Auto-next, and the find-a-good-move game (its page script was restructured into two modes). Checked so far over HTTP and by tests only.
 2. Step 6 part 2: record each move in `attempts` (`scoring.record_attempt`).
 3. Step 6 part 3: the Stats page (layout placeholder: overall, then one table per breakdown, all-time and recent).
-4. When the design chat sends specs back (it is working on choosing the next position): import them from the inbox on a `docs/` branch.
+4. Ask the design chat to fold Auto-next (built on the user's request) into mate_mode_spec.
+5. When the design chat sends specs back (it is working on choosing the next position): import them from the inbox on a `docs/` branch.
 
 ## Open questions
 In the design chat (agenda in priority order):

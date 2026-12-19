@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (checkmate auto-next, Next button under the board)
+- Added an Auto-next checkbox (checkmate mode): 1.5 s after a solve the next puzzle loads; a wrong move waits for "Next puzzle". Switching mode, pressing Next or unticking the box cancels a pending auto-next, and it only fires if the same puzzle is still showing.
+- Moved the Next button under the board. While checking the phone layout found the page already scrolled sideways on a 375 px screen: the board is 90vw wide and the page had 2 rem padding each side. Phones now get 0.75 rem.
+- Still no browser here: checked by tests, tree-sitter (no syntax errors) and that every element id the script uses exists.
+
 ## 2026-12-18 (checkmate mode, part 3: the mode)
 - A forked agent built the mode (mate.py, three /api/mate endpoints, the page toggle) in its own git worktree while parts 1 and 2 were built and merged. Rebasing it onto main: the migration commit dropped out (already squashed in #37), and the two `mate_mode:` config blocks were merged by hand.
 - The guard only allows the env file in the current folder, so the fork couldn't point at the main checkout's one and tested against a throwaway Postgres container. Re-run from the main checkout against the real bank: 261 passed.
