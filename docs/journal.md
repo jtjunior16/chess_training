@@ -1,6 +1,12 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (checkmate mode, part 3: the mode)
+- A forked agent built the mode (mate.py, three /api/mate endpoints, the page toggle) in its own git worktree while parts 1 and 2 were built and merged. Rebasing it onto main: the migration commit dropped out (already squashed in #37), and the two `mate_mode:` config blocks were merged by hand.
+- The guard only allows the env file in the current folder, so the fork couldn't point at the main checkout's one and tested against a throwaway Postgres container. Re-run from the main checkout against the real bank: 261 passed.
+- Checked over HTTP with real data: one puzzle per level played to mate (e.g. a 5+ puzzle, 34. Nd7+ … 38. Rxg8#), a wrong first move fails and returns the solution, levels "1,5" serve only 1 and 5+, and 300 find-a-good-move draws hit no checkmate-only position. No browser tool here, so the page wasn't clicked through. `app.js` parses cleanly with tree-sitter; esprima can't read `catch {` (ES2019), on main's copy too.
+- The guard also blocks any command whose text names the env file, even in prose (a PR body, a journal entry). Write around it.
+
 ## 2026-12-18 (checkmate mode, part 2: importing new mate puzzles)
 - Imported 25,785 new mate puzzles in 50 s (5,000 each for 1–4, all 5,785 of 5+); none failed the line checks. They sit on 25,746 new positions: 39 puzzles share a board with another new one, and none matched a board already in the bank. The bank now has 38,463 positions.
 - Checked on the real data that they stay out of the main game: the analysis queue is 0, the game serves 12,715 positions, and the progress line still reads "All 12,715 positions done".
