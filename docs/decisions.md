@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: Downloads verify certificates against certifi's bundle
+Asked: Python's default HTTPS check now rejects database.lichess.org ("certificate has expired"), although its certificate is valid until 2027-02-05; it is signed by Let's Encrypt's new YE2 intermediate. How should the download scripts connect?
+Chose (Claude, flagged in the PR): One helper, `chess_training/download.open_url`, verifying against certifi's current CA bundle, used by all three download scripts; certifi becomes a direct dependency. `truststore` (the Windows certificate store, as curl uses) also worked and was the alternative.
+Why: Verification must stay on. certifi gives the same trusted roots on every machine and in CI, and a future chain change is fixed by upgrading one package. truststore would tie results to each machine's store, which is how this broke.
+
 ## 2026-12-18: Auto-next in checkmate mode, and the Next button under the board
 Asked: The user asked for an "auto-next puzzle" toggle that moves on unless the player makes a mistake, and for the Next button to sit closer to the board, since on a small screen it needed scrolling.
 Chose (user, accepting Claude's proposed defaults): An Auto-next checkbox in checkmate mode only. After a solve the mate stays up for 1.5 s (`mate_mode.auto_next_delay_ms`), then the next puzzle loads; after a wrong move nothing happens until "Next puzzle", so the solution can be read. It starts off on every visit, like the level choices (the spec's placeholder: nothing remembered). The Next button and the checkbox moved into a bar directly under the board, and phones get less page padding.
