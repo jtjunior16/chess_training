@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (HTTPS certificate fix)
+- Testing a stream of the Lichess games file for the planned report failed: Python rejected database.lichess.org's chain ("certificate has expired") while curl was fine. The leaf certificate is valid (2026-11-07 to 2027-02-05, Let's Encrypt YE2); Python's default store didn't chain it. GitHub still verified. `scripts/get_puzzles.py` would have failed the same way on its next download.
+- Fix: all downloads go through `chess_training/download.open_url`, which verifies against certifi. Checked live against all four download URLs (1 KB each).
+- Measured for the report plan: the first 100,000 games of the November 2026 games file (30.9 GB in total) stream in about 4 s, downloading 33 MB.
+
 ## 2026-12-18 (checkmate auto-next, Next button under the board)
 - Added an Auto-next checkbox (checkmate mode): 1.5 s after a solve the next puzzle loads; a wrong move waits for "Next puzzle". Switching mode, pressing Next or unticking the box cancels a pending auto-next, and it only fires if the same puzzle is still showing.
 - Moved the Next button under the board. While checking the phone layout found the page already scrolled sideways on a 375 px screen: the board is 90vw wide and the page had 2 rem padding each side. Phones now get 0.75 rem.

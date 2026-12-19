@@ -15,7 +15,6 @@ import stat
 import sys
 import tarfile
 import tempfile
-import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -23,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from chess_training.config import engine_path, load_config  # noqa: E402
+from chess_training.download import open_url  # noqa: E402
 
 RELEASE_URL = "https://github.com/official-stockfish/Stockfish/releases/download/{version}/{asset}"
 
@@ -72,7 +72,7 @@ def main() -> None:
 
     url = RELEASE_URL.format(version=version, asset=asset)
     print(f"Downloading {url}")
-    with urllib.request.urlopen(url) as resp:  # noqa: S310 (fixed https URL)
+    with open_url(url) as resp:
         archive = resp.read()
 
     actual = hashlib.sha256(archive).hexdigest()
