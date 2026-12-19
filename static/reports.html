@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chess_training · Reports</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <!-- Chart.js (MIT), pinned like chessground (reports spec placeholder "chart library"). -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Tabs (reports spec placeholder "tab layout"): Play and Reports on both pages. -->
+  <nav class="tabs" aria-label="Pages">
+    <a class="tab" href="/">Play</a>
+    <a class="tab active" href="/reports" aria-current="page">Reports</a>
+  </nav>
+  <div class="report">
+    <h1>Which piece moves when</h1>
+    <p class="report-lede">For each move number, the share of moves made with each type of piece.</p>
+
+    <!-- Filters: one row above the charts; they scope every view. -->
+    <form id="filters" class="filters" aria-label="Filters">
+      <fieldset class="seg">
+        <legend>Source</legend>
+        <label><input type="radio" name="source" value="games" checked> Real games</label>
+        <label><input type="radio" name="source" value="book"> Book lines</label>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Colour</legend>
+        <label><input type="radio" name="colour" value="both" checked> Both</label>
+        <label><input type="radio" name="colour" value="white"> White</label>
+        <label><input type="radio" name="colour" value="black"> Black</label>
+      </fieldset>
+      <fieldset id="pieces" class="seg pieces">
+        <legend>Pieces</legend>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>View</legend>
+        <label><input type="radio" name="view" value="lines" checked> Lines</label>
+        <label><input type="radio" name="view" value="heatmap"> Heatmap</label>
+        <label><input type="radio" name="view" value="stacked"> Stacked bars</label>
+      </fieldset>
+    </form>
+
+    <section class="viz-card" aria-live="polite">
+      <p id="caption" class="viz-caption"></p>
+      <div id="chart-wrap" class="chart-wrap"><canvas id="chart" role="img"></canvas></div>
+      <div id="heatmap-wrap" class="heatmap-wrap" hidden>
+        <table id="heatmap" class="heatmap"></table>
+        <p class="scale"><span>0%</span><span class="ramp" aria-hidden="true"></span><span id="scale-max"></span></p>
+      </div>
+      <p id="note" class="viz-note"></p>
+    </section>
+  </div>
+  <script type="module" src="/static/reports.js"></script>
+</body>
+</html>

@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (reports: the tab)
+- Built the Reports tab: `/reports`, with source, colour, piece and view filters, and a line chart, a heatmap table and 100% stacked bars (Chart.js 4.4.1 from a CDN). Counting the 100,000 games takes 1.4 s the first time and is cached after (3 ms).
+- Real games vs book lines: White's first move is a pawn 96% of the time in both, but Black's first move is a pawn in 90% of real games and only 77% of book lines (book theory over-represents 1...Nf6 lines). By move 5 real games are close to even between the sides: pawn 38%, knight 25–27%, bishop 24%.
+- Still no browser here, so the charts weren't looked at: tests, both endpoints on real data, the CDN link, tree-sitter (no syntax errors) and the element ids were checked. Node isn't installed, so the dataviz palette validator couldn't run; the charts use the palette's dark steps on the dark surface they were validated for (#191919) instead of the page's #262421.
+
 ## 2026-12-18 (reports: the games sample)
 - `scripts/get_games.py` streams the November 2026 Lichess games file and stops after 100,000 games: 9–10 s here (the earlier 4 s test only counted games, without parsing). Saved as Parquet, 4.3 MB. The checksum of the games' text was the same on every run, so it pins the sample.
 - Lichess move text carries `{ [%clk …] }` and sometimes `[%eval …]` comments and `?!` marks; they are stripped before the SAN is kept. 3,827 games end before move 20 (a few have no moves at all), so later move numbers rest on slightly fewer games.

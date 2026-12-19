@@ -3,6 +3,7 @@
 The game plays positions from the bank and judges moves from their stored scores, so no
 engine runs while the player plays (specs/position_pipeline_spec.md §6, step 6). Checkmate mode
 (specs/mate_mode_spec.md) plays mate-in-N puzzles from their stored solutions, under /api/mate.
+The Reports tab (/reports, specs/reports_spec.md) only reads, under /api/reports.
 
 Run: uv run --env-file .env uvicorn chess_training.app:app --reload   then open http://localhost:8000
 """
@@ -35,9 +36,12 @@ from chess_training.game import (
     playable_ids,
     position_payload,
 )
+from chess_training.games import GamesSettings
 from chess_training.mate import LEVELS, judge, level_label, load_puzzle, parse_levels
 from chess_training.mate import pick_puzzle as pick_mate_puzzle
 from chess_training.mate import puzzle_payload as mate_puzzle_payload
+from chess_training.reports import SOURCES as REPORT_SOURCES
+from chess_training.reports import report as piece_by_move_report
 from chess_training.scoring import stats as scoring_stats
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
@@ -104,6 +108,11 @@ _rng = random.Random()
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/reports")
+def reports_page() -> FileResponse:
+    return FileResponse(STATIC / "reports.html")
 
 
 @app.get("/api/position")
@@ -240,3 +249,36 @@ def post_mate_move(req: MateMoveRequest, conn: DbConn) -> dict:
         return judge(puzzle, req.moves_so_far, req.move)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
+
+# ---------------------------------------------------------------- reports
+
+
+def get_games_settings() -> GamesSettings:
+    """Where the games sample lives. Tests override this."""
+    return GamesSettings.from_config()
+
+
+@cache
+def _games_report(path: str, mtime: float, settings: GamesSettings) -> dict:
+    # Keyed on the file's path and modification time: re-fetching the sample refreshes it.
+    return piece_by_move_report("games", settings=settings).as_dict()
+
+
+@app.get("/api/reports/piece-by-move")
+def get_piece_by_move(
+    settings: Annotated[GamesSettings, Depends(get_games_settings)],
+    conn: DbConn,
+    source: str = "games",
+) -> dict:
+    """Which piece type moves at each move number (counts per side; the page makes shares)."""
+    if source not in REPORT_SOURCES:
+        raise HTTPException(400, f"Unknown source {source!r}: use one of {list(REPORT_SOURCES)}")
+    if source == "book":
+        return piece_by_move_report("book", conn=conn, settings=settings).as_dict()
+    path = settings.path()
+    if not path.exists():
+        raise HTTPException(
+            404, "No games sample yet. Fetch it with: uv run python scripts/get_games.py"
+        )
+    return _games_report(str(path), path.stat().st_mtime, settings)
