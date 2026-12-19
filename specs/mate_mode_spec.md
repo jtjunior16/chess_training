@@ -1,8 +1,8 @@
 # Feature spec: Checkmate mode (mate in N)
 
-**Last revised:** 2026-12-18T20:27-08:00
+**Last revised:** 2026-12-18T20:34-08:00
 
-**Status: in progress** (parts 1 and 2 of 3 built: solution lines stored, migration 0005; new mate puzzles imported for checkmate mode only; every open question has a placeholder to build with)
+**Status: in progress** (everything under Decided is built, in 3 parts: solution lines, the mate puzzle import, and the mode in the API and page; the open questions run on their placeholders)
 
 > For Claude Code. This spec comes from the design chat. Implement what's under **Decided**. Do **not** pick answers for anything under **Open questions**: use the stated placeholder, make it easy to change, and flag it. Record each decision below in the project's decision log (Question → Choice → Why).
 

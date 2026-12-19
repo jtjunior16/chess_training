@@ -1,7 +1,8 @@
 """FastAPI app: serves the board page and the game API.
 
 The game plays positions from the bank and judges moves from their stored scores, so no
-engine runs while the player plays (specs/position_pipeline_spec.md §6, step 6).
+engine runs while the player plays (specs/position_pipeline_spec.md §6, step 6). Checkmate mode
+(specs/mate_mode_spec.md) plays mate-in-N puzzles from their stored solutions, under /api/mate.
 
 Run: uv run --env-file .env uvicorn chess_training.app:app --reload   then open http://localhost:8000
 """
@@ -34,6 +35,9 @@ from chess_training.game import (
     playable_ids,
     position_payload,
 )
+from chess_training.mate import LEVELS, judge, level_label, load_puzzle, parse_levels
+from chess_training.mate import pick_puzzle as pick_mate_puzzle
+from chess_training.mate import puzzle_payload as mate_puzzle_payload
 from chess_training.scoring import stats as scoring_stats
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
@@ -167,3 +171,67 @@ def post_move(
 def get_stats(conn: DbConn) -> dict:
     """The player's accuracy figures (specs/scoring_spec.md). Needs the database."""
     return scoring_stats(conn)
+
+
+# ---------------------------------------------------------------- checkmate mode
+
+
+@cache
+def _mate_config() -> dict:
+    # PLACEHOLDER (mate_mode_spec open question "Default level selection"): all five levels.
+    section = load_config().get("mate_mode") or {}
+    return {"default_levels": parse_levels(section.get("default_levels", LEVELS))}
+
+
+def get_mate_config() -> dict:
+    """Checkmate mode's settings. Tests override this."""
+    return _mate_config()
+
+
+MateConfig = Annotated[dict, Depends(get_mate_config)]
+
+
+def _levels_param(levels: str | None, cfg: dict) -> list[int]:
+    if levels is None:
+        return cfg["default_levels"]
+    try:
+        return parse_levels(int(v) for v in levels.split(",") if v.strip())
+    except ValueError as exc:
+        raise HTTPException(400, f"Bad levels {levels!r}: {exc}") from exc
+
+
+@app.get("/api/mate/levels")
+def get_mate_levels(cfg: MateConfig) -> dict:
+    """The levels the page offers as checkboxes, and which are checked at first."""
+    return {
+        "levels": [{"level": lv, "label": level_label(lv)} for lv in LEVELS],
+        "default_levels": cfg["default_levels"],
+    }
+
+
+@app.get("/api/mate/next")
+def get_mate_next(conn: DbConn, cfg: MateConfig, levels: str | None = None) -> dict:
+    """A random puzzle from the selected levels (comma-separated, e.g. "1,2,5"; 5 means 5+)."""
+    selected = _levels_param(levels, cfg)
+    try:
+        puzzle_id = pick_mate_puzzle(conn, selected, _rng)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return mate_puzzle_payload(load_puzzle(conn, puzzle_id))
+
+
+class MateMoveRequest(BaseModel):
+    puzzle_id: int
+    moves_so_far: list[str] = []  # UCI, the solution's moves played so far (player + defender)
+    move: str  # UCI; a promotion without a piece is decided by mate.promotion_for
+
+
+@app.post("/api/mate/move")
+def post_mate_move(req: MateMoveRequest, conn: DbConn) -> dict:
+    puzzle = load_puzzle(conn, req.puzzle_id)
+    if puzzle is None:
+        raise HTTPException(404, f"Unknown checkmate puzzle id: {req.puzzle_id}")
+    try:
+        return judge(puzzle, req.moves_so_far, req.move)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc

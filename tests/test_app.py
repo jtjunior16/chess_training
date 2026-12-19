@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 
 from chess_training import app as app_module
 from chess_training.acceptance import AcceptanceSettings
-from chess_training.app import GameConfig, app, get_conn, get_game_config
+from chess_training.app import GameConfig, app, get_conn, get_game_config, get_mate_config
 from chess_training.db import position_moves, position_sources, positions
 from chess_training.game import GameSettings
 
@@ -93,6 +93,7 @@ def bank(conn):
 def client(conn, bank):
     app.dependency_overrides[get_conn] = lambda: conn
     app.dependency_overrides[get_game_config] = lambda: CFG
+    app.dependency_overrides[get_mate_config] = lambda: {"default_levels": [2]}
     try:
         yield TestClient(app)
     finally:
@@ -200,3 +201,86 @@ def test_without_a_database_the_api_says_503(monkeypatch):
         assert res.status_code == 503 and "DATABASE_URL" in res.json()["detail"]
     finally:
         app_module._db.cache_clear()
+
+
+# ---------------------------------------------------------------- checkmate mode
+
+# Mate in 2: 1. Re8+ Rxe8 (forced) 2. Rxe8#.
+M2_FEN = "2r3k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1"
+
+
+@pytest.fixture
+def mate_puzzle(conn):
+    pid = conn.execute(
+        insert(positions)
+        .values(fen=M2_FEN, fen_key="app-test-m2", side_to_move="w", phase="endgame")
+        .returning(positions.c.id)
+    ).scalar_one()
+    return conn.execute(
+        insert(position_sources)
+        .values(
+            position_id=pid,
+            source="mate_puzzle",
+            source_ref="app-test-m2",
+            fullmove_number=1,
+            moves_to_position=["Kg8"],
+            puzzle_solution=["e2e8", "c8e8", "e1e8"],
+            mate_in=2,
+        )
+        .returning(position_sources.c.id)
+    ).scalar_one()
+
+
+def test_index_has_the_mode_toggle_and_level_checkboxes():
+    res = TestClient(app).get("/")
+    assert 'id="mode-best"' in res.text and 'id="mode-mate"' in res.text
+    assert 'id="levels"' in res.text
+
+
+def test_mate_levels_lists_five_levels_and_the_defaults(client):
+    body = client.get("/api/mate/levels").json()
+    assert [lv["label"] for lv in body["levels"]][-1] == "Mate in 5+"
+    assert body["default_levels"] == [2]
+
+
+def test_mate_next_serves_a_puzzle_without_its_solution(client, mate_puzzle):
+    # The default levels here are [2]; the real bank may hold other mate-in-2 puzzles too.
+    body = client.get("/api/mate/next").json()
+    assert body["mate_in"] == 2 and body["level_label"] == "Mate in 2"
+    assert "solution" not in body and "puzzle_solution" not in body
+    body = client.get("/api/mate/next", params={"levels": "2"}).json()
+    assert body["level"] == 2
+
+
+@pytest.mark.parametrize("levels", ["", "0", "6", "x"])
+def test_mate_next_with_bad_levels_is_400(client, levels):
+    assert client.get("/api/mate/next", params={"levels": levels}).status_code == 400
+
+
+def test_mate_move_plays_the_line_to_mate(client, mate_puzzle):
+    first = client.post("/api/mate/move", json={"puzzle_id": mate_puzzle, "move": "e2e8"}).json()
+    assert first["status"] == "correct" and first["reply"]["san"] == "Rxe8"
+    done = client.post(
+        "/api/mate/move",
+        json={"puzzle_id": mate_puzzle, "moves_so_far": ["e2e8", "c8e8"], "move": "e1e8"},
+    ).json()
+    assert done["status"] == "solved" and done["moves_played"] == "1. Re8+ Rxe8 2. Rxe8#"
+
+
+def test_mate_move_wrong_move_returns_the_solution(client, mate_puzzle):
+    body = client.post("/api/mate/move", json={"puzzle_id": mate_puzzle, "move": "h2h3"}).json()
+    assert body["status"] == "failed" and body["solution_text"] == "1. Re8+ Rxe8 2. Rxe8#"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{"move": "e2e9"}, {"move": "a1a2"}, {"move": "e1e8", "moves_so_far": ["h2h3", "h7h6"]}],
+)
+def test_mate_move_bad_input_is_400(client, mate_puzzle, payload):
+    res = client.post("/api/mate/move", json={"puzzle_id": mate_puzzle, **payload})
+    assert res.status_code == 400
+
+
+def test_mate_move_unknown_puzzle_is_404(client):
+    res = client.post("/api/mate/move", json={"puzzle_id": 10**12, "move": "e2e4"})
+    assert res.status_code == 404

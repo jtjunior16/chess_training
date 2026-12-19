@@ -1,5 +1,8 @@
-// Board page: load a bank position, let the player move, then show the verdict and the
-// acceptable moves (specs/move_acceptance_spec.md §8). All scores come from the server.
+// Board page, two modes (specs/mate_mode_spec.md §1):
+// - Find a good move: load a bank position, let the player move, then show the verdict and the
+//   acceptable moves (specs/move_acceptance_spec.md §8). All scores come from the server.
+// - Checkmate: mate-in-N puzzles from the selected levels. The server judges each move and plays
+//   the defender's reply; the solution only reaches the page when the puzzle ends.
 import { Chessground } from "https://cdn.jsdelivr.net/npm/chessground@9.2.1/dist/chessground.js";
 
 const $ = (id) => document.getElementById(id);
@@ -8,8 +11,13 @@ const MORE_BRUSH = "paleGreen"; // the rest of the acceptable set, with "show al
 const SECOND_BRUSH = "red"; // the 2nd-best move in an only-move position: NOT acceptable
 
 let cg = null;
+let mode = "best"; // "best" | "mate"
 let position = null;
 let result = null;
+let puzzle = null; // checkmate mode: the current puzzle
+let mateFen = null; // its board before the player's next move
+let movesSoFar = []; // solution moves played so far (player + defender), UCI
+let mateOver = false;
 
 function formatScore(m) {
   // Scores are from the mover's point of view (the side to move).
@@ -84,7 +92,11 @@ async function loadPosition() {
   else cg = Chessground($("board"), config);
 }
 
-async function onMove(orig, dest) {
+function onMove(orig, dest) {
+  return mode === "mate" ? onMateMove(orig, dest) : onBestMove(orig, dest);
+}
+
+async function onBestMove(orig, dest) {
   cg.set({ movable: { color: undefined, dests: new Map() } }); // lock the board
   $("result").hidden = false;
   $("result").textContent = "Checking…";
@@ -133,9 +145,149 @@ function showResult() {
   drawArrows();
 }
 
+// ---------------------------------------------------------------- checkmate mode
+
+const sideName = (turn) => (turn === "white" ? "White" : "Black");
+const squares = (uci) => [uci.slice(0, 2), uci.slice(2, 4)];
+
+async function loadLevels() {
+  const got = await fetchJson("/api/mate/levels");
+  if (!got.ok) {
+    $("levels").append(`Error: ${got.error}`);
+    return;
+  }
+  for (const lv of got.data.levels) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = lv.level;
+    box.checked = got.data.default_levels.includes(lv.level);
+    label.append(box, ` ${lv.label}`);
+    $("levels").append(label);
+  }
+}
+
+const selectedLevels = () =>
+  [...$("levels").querySelectorAll("input:checked")].map((b) => b.value);
+
+function setBoard(fen, turn, dests, lastMove) {
+  const config = {
+    fen,
+    orientation: puzzle ? puzzle.turn : turn,
+    turnColor: turn,
+    lastMove,
+    movable: {
+      free: false,
+      color: dests ? turn : undefined,
+      dests: new Map(Object.entries(dests ?? {})),
+      showDests: true,
+      events: { after: onMove },
+    },
+    drawable: { autoShapes: [] },
+  };
+  if (cg) cg.set(config);
+  else cg = Chessground($("board"), config);
+}
+
+async function loadMate() {
+  $("result").hidden = true;
+  $("result").innerHTML = "";
+  $("meta").textContent = "";
+  const levels = selectedLevels();
+  if (!levels.length) {
+    $("prompt").textContent = 'Select at least one level, then press "Next puzzle".';
+    return;
+  }
+  const got = await fetchJson(`/api/mate/next?levels=${levels.join(",")}`);
+  if (!got.ok) {
+    $("prompt").textContent = `Error: ${got.error}. Press "Next puzzle" to try again.`;
+    return;
+  }
+  puzzle = got.data;
+  mateFen = puzzle.fen;
+  movesSoFar = [];
+  mateOver = false;
+
+  // PLACEHOLDER (open question "What the page shows before a move"): side to move and
+  // "Mate in N", with the exact N for 5+ puzzles.
+  $("meta").textContent = puzzle.last_move_san ? `Last move: ${puzzle.last_move_san}` : "";
+  const badge = document.createElement("span");
+  badge.className = `turn turn-${puzzle.turn}`;
+  badge.textContent = `${sideName(puzzle.turn)} to move: Mate in ${puzzle.mate_in}`;
+  $("prompt").replaceChildren(badge);
+  setBoard(puzzle.fen, puzzle.turn, puzzle.dests);
+}
+
+async function onMateMove(orig, dest) {
+  if (mateOver) return;
+  cg.set({ movable: { color: undefined, dests: new Map() } }); // lock the board
+  $("result").hidden = false;
+  $("result").textContent = "Checking…";
+  const got = await fetchJson("/api/mate/move", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    // The server picks a promotion piece (mate.promotion_for placeholder).
+    body: JSON.stringify({ puzzle_id: puzzle.id, moves_so_far: movesSoFar, move: orig + dest }),
+  });
+  if (!got.ok) {
+    $("result").textContent = `Error: ${got.error}`;
+    setBoard(mateFen, puzzle.turn, null); // stays locked; "Next puzzle" moves on
+    return;
+  }
+  const r = got.data;
+  const opponent = puzzle.turn === "white" ? "black" : "white";
+  if (r.status === "correct") {
+    movesSoFar.push(r.move.uci, r.reply.uci);
+    $("result").innerHTML = `<p class="verdict good"><b>${escapeHtml(r.move.san)}</b>: correct.
+      ${sideName(opponent)} replies <b>${escapeHtml(r.reply.san)}</b>.</p>
+      <p class="small">Mate in ${r.moves_left} more.</p>`;
+    // Let the player's move land before the reply is played.
+    setTimeout(() => {
+      mateFen = r.fen;
+      setBoard(r.fen, puzzle.turn, r.dests, squares(r.reply.uci));
+    }, 350);
+    return;
+  }
+  mateOver = true;
+  if (r.status === "solved") {
+    // PLACEHOLDER (open question "What the page shows after a solve"): "Solved" and the moves.
+    setBoard(r.fen, opponent, null, squares(r.move.uci));
+    $("result").innerHTML = `<p class="verdict good"><b>Solved!</b></p>
+      <p class="line">${escapeHtml(r.moves_played)}</p>`;
+    return;
+  }
+  // PLACEHOLDER (open question "After a wrong move"): the puzzle ends and shows the solution.
+  setBoard(r.fen, puzzle.turn, null);
+  cg.setAutoShapes([{ orig: r.expected.uci.slice(0, 2), dest: r.expected.uci.slice(2, 4), brush: "green" }]);
+  $("result").innerHTML = `<p class="verdict bad"><b>${escapeHtml(r.move.san)}</b>: not the
+    solution. The right move was <b>${escapeHtml(r.expected.san)}</b> (green arrow).</p>
+    <p>Solution: <span class="line">${escapeHtml(r.solution_text)}</span></p>`;
+}
+
+// ---------------------------------------------------------------- modes
+
+function setMode(next) {
+  mode = next;
+  for (const [id, m] of [["mode-best", "best"], ["mode-mate", "mate"]]) {
+    $(id).classList.toggle("active", mode === m);
+    $(id).setAttribute("aria-pressed", String(mode === m));
+  }
+  $("levels").hidden = mode !== "mate";
+  $("show-all-label").hidden = true;
+  $("title").textContent = mode === "mate" ? "Find the checkmate" : "Find the best move";
+  $("next").textContent = mode === "mate" ? "Next puzzle" : "Next position";
+  puzzle = null;
+  if (mode === "mate") loadMate();
+  else loadPosition();
+}
+
+$("mode-best").addEventListener("click", () => mode !== "best" && setMode("best"));
+$("mode-mate").addEventListener("click", () => mode !== "mate" && setMode("mate"));
 $("show-all").addEventListener("change", () => result && drawArrows());
 $("next").addEventListener("click", () => {
   if (location.search) history.replaceState(null, "", location.pathname); // leave ?id= behind
-  loadPosition();
+  if (mode === "mate") loadMate();
+  else loadPosition();
 });
+loadLevels();
 loadPosition();

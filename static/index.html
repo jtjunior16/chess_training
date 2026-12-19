@@ -16,7 +16,16 @@
       <div id="board" class="board"></div>
     </section>
     <section class="side">
-      <h1>Find the best move</h1>
+      <!-- Two modes (mate_mode_spec §1). PLACEHOLDER (open question): buttons at the top, level
+           checkboxes under them in checkmate mode, choices not remembered between visits. -->
+      <nav class="modes" aria-label="Mode">
+        <button id="mode-best" class="mode active" type="button" aria-pressed="true">Find a good move</button>
+        <button id="mode-mate" class="mode" type="button" aria-pressed="false">Checkmate</button>
+      </nav>
+      <fieldset id="levels" class="levels" hidden>
+        <legend>Levels</legend>
+      </fieldset>
+      <h1 id="title">Find the best move</h1>
       <p id="meta" class="meta"></p>
       <p id="prompt" class="prompt"></p>
       <div id="result" class="result" hidden></div>
