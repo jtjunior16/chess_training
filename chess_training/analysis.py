@@ -38,6 +38,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from chess_training.config import engine_path, load_config
 from chess_training.db import get_engine, position_moves, position_sources, positions
+from chess_training.pools import in_main_game
 from chess_training.winpct import win_pct
 
 # ---------------------------------------------------------------- settings
@@ -282,7 +283,8 @@ def pending(conn: Connection, engine_version: str, limit: int | None = None) -> 
     """(id, fen) of positions without scores for this engine version, in the fixed shuffle.
 
     Checkmate and stalemate positions (no legal moves, e.g. the end of "Fool's Mate") have
-    nothing to score, so they are left out; see `terminal_positions`.
+    nothing to score, so they are left out; see `terminal_positions`. So are positions that
+    aren't in the main game (checkmate-mode-only mate puzzles, mate_mode_spec §5; see pools.py).
     """
     done = exists().where(
         position_moves.c.position_id == positions.c.id,
@@ -290,7 +292,7 @@ def pending(conn: Connection, engine_version: str, limit: int | None = None) -> 
     )
     q = (
         select(positions.c.id, positions.c.fen)
-        .where(~done)
+        .where(~done, in_main_game())
         .order_by(func.md5(positions.c.fen_key), positions.c.id)
     )
     rows = [(r.id, r.fen) for r in conn.execute(q) if has_legal_moves(r.fen)]
@@ -298,8 +300,8 @@ def pending(conn: Connection, engine_version: str, limit: int | None = None) -> 
 
 
 def terminal_positions(conn: Connection) -> list[int]:
-    """Ids of positions with no legal moves. They never get scores."""
-    rows = conn.execute(select(positions.c.id, positions.c.fen))
+    """Ids of main-game positions with no legal moves. They never get scores."""
+    rows = conn.execute(select(positions.c.id, positions.c.fen).where(in_main_game()))
     return [r.id for r in rows if not has_legal_moves(r.fen)]
 
 
@@ -452,7 +454,10 @@ def report(
 
 
 def progress(conn: Connection, engine_version: str, this_session: int, stopped: bool) -> str:
-    total = conn.execute(select(func.count()).select_from(positions)).scalar_one()
+    # Only main-game positions are ever scored (pools.py), so only they count towards done.
+    total = conn.execute(
+        select(func.count()).select_from(positions).where(in_main_game())
+    ).scalar_one()
     scorable = total - len(terminal_positions(conn))
     done = conn.execute(
         select(func.count(func.distinct(position_moves.c.position_id))).where(

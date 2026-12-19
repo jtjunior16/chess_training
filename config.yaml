@@ -186,3 +186,16 @@ game:
   # The game reads from the position bank (specs/position_pipeline_spec.md step 6).
   position_choice: random   # PLACEHOLDER (STATUS.md P4, choosing the next position): uniform over the bank
   max_arrows: 3             # arrows for at most this many acceptable moves (decided, move acceptance §8)
+
+mate_mode:
+  # Checkmate mode (specs/mate_mode_spec.md). Import with:
+  #   uv run --env-file .env python -m chess_training.mate_puzzles import
+  # Quality filter: the puzzles: section's min_nb_plays and min_popularity (spec §6).
+  import_per_level:          # PLACEHOLDER (open question): new puzzles per level; "all" = every candidate
+    1: 5000
+    2: 5000
+    3: 5000
+    4: 5000
+    5: all                   # level 5 = mate in 5 or more
+  seed: 20261218             # fixed so the import can be reproduced (decided, §6)
+  new_puzzles_in_main_game: false   # PLACEHOLDER (open question): true lets the analysis score them and the game serve them
