@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: Checkmate mode: levels, correct moves, and which puzzles each mode serves
+Asked: The user asked for a "mate in N" puzzle mode, separate from the find-a-good-move game, with the player choosing which lengths to practise. How should lengths be grouped, which moves count as correct when the app runs no engine while playing, and which puzzles does each mode serve?
+Chose (user, 2026-12-18; written up in specs/mate_mode_spec.md): Five levels, mate in 1, 2, 3, 4 and 5+, multi-select. The Lichess rule: each move must match the puzzle's stored solution, but any checkmating move is accepted, and the defender's replies come from the solution. Puzzles come from the pinned Lichess dump with their solution lines stored. The 1,848 mate puzzles already in the bank play in both modes; newly imported ones play only in checkmate mode and get no Stockfish analysis. Random seeded sampling within a level. The spec was written in the design chat (the user's choice over drafting it in the dev tab).
+Why: After the bank's quality filter the dump has 621k / 590k / 158k / 25k mates of 1–4 moves but only 5,827 of 5 or more (nothing past 10), so 5+ is one level, as Lichess groups it. Accepting any move that still mates in time would need Stockfish on every alternative. Keeping new puzzles out of the main game avoids hours of analysis and changes nothing already built.
+
 ## 2026-12-18: Adopt universal-rules v1.7 (every PR updates STATUS.md)
 Asked: Sync the project-format-toolkit rules from v1.2 to v1.7?
 Chose (user ran /project-format-toolkit:sync-rules): Yes. Every PR now overwrites STATUS.md on its branch before it is opened, written as it will read after the merge, and CI fails a PR that doesn't touch STATUS.md unless it carries the `skip-status` label. `/save-state` rewrites STATUS.md only if something changed since the last PR. The CI step was added to this project's own ci.yml by hand, keeping its project-specific steps (Stockfish download, migration check and round trip).
