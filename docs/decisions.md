@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: A Reports tab, starting with which piece moves at each move number
+Asked: After a one-off table of piece types per move from the bank's opening lines, the user asked for a Reports tab separate from playing, with this as its first report: interactive, filtered by piece type and colour, with a multi-line chart (y = %, x = move number) and a second view Claude should recommend. Which data, which views, and where is it specified?
+Chose (user): Add real games (a streamed sample of the Lichess games file) next to the book lines. Views: the multi-line chart plus both the heatmap table (Claude's recommendation) and 100% stacked bars. 100,000 games, after Claude laid out the precision (about ±0.3 points) and the time (about 4 s). The spec is written in the dev tab (specs/reports_spec.md) rather than the design chat.
+Why: Book lines count each named variation once and thin out after move 7, so they describe theory, not play; real games give true frequencies, and counting needs no engine. The heatmap shows exact numbers, the stacked bars each move's mix, and the line chart the trends. 100,000 games is far more precise than the picture needs, and costs seconds.
+
 ## 2026-12-18: Downloads verify certificates against certifi's bundle
 Asked: Python's default HTTPS check now rejects database.lichess.org ("certificate has expired"), although its certificate is valid until 2027-02-05; it is signed by Let's Encrypt's new YE2 intermediate. How should the download scripts connect?
 Chose (Claude, flagged in the PR): One helper, `chess_training/download.open_url`, verifying against certifi's current CA bundle, used by all three download scripts; certifi becomes a direct dependency. `truststore` (the Windows certificate store, as curl uses) also worked and was the alternative.
