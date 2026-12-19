@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: The piece-by-move report shows shares of all moves, even with pieces hidden
+Asked: The reports spec has a piece-type filter and a 100% stacked bar view. When some pieces are hidden, should the remaining shares be re-scaled to add up to 100%?
+Chose (Claude, flagged in the PR): No. Every view shows each piece's share of all moves at that move number, so a filter only hides series; the stacked bars then stop short of 100%, and the page says why. Colours are fixed per piece (the dataviz palette's validated slots 1–7, dark steps, on its validated dark surface), so hiding a piece never repaints the others.
+Why: Re-scaling would make the same cell read differently depending on what else is ticked ("Knight 27%" becoming 41% with pawns hidden), and the three views would disagree. Hiding is a lens, not a different question.
+
 ## 2026-12-18: A Reports tab, starting with which piece moves at each move number
 Asked: After a one-off table of piece types per move from the bank's opening lines, the user asked for a Reports tab separate from playing, with this as its first report: interactive, filtered by piece type and colour, with a multi-line chart (y = %, x = move number) and a second view Claude should recommend. Which data, which views, and where is it specified?
 Chose (user): Add real games (a streamed sample of the Lichess games file) next to the book lines. Views: the multi-line chart plus both the heatmap table (Claude's recommendation) and 100% stacked bars. 100,000 games, after Claude laid out the precision (about ±0.3 points) and the time (about 4 s). The spec is written in the dev tab (specs/reports_spec.md) rather than the design chat.
