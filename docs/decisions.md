@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: Mate solution lines live on position_sources, and only mate puzzles get one
+Asked: Checkmate mode needs each puzzle's solution line (mate_mode_spec §4). Where should it be stored, and for which puzzles? The spec leaves the schema to Claude Code.
+Chose (Claude, flagged in the PR): Two nullable columns on `position_sources` (migration 0005): `puzzle_solution` (UCI moves after the opponent's first move) and `mate_in`, with a check that a mate in N has 2N − 1 moves. Only sources with a mateIn tag are filled. New checkmate-only puzzles get their own source value, `mate_puzzle`. Downgrade refuses to run while `mate_puzzle` rows exist, rather than deleting them.
+Why: A solution belongs to a Lichess puzzle, and `position_sources` already has one row per puzzle (unique source + puzzle id), so no new table or join is needed. Storing N lets the check catch a line of the wrong length, and the partial index serves picking puzzles by level. A source value marks checkmate-only puzzles without a new flag column, so "which positions belong to the main game" can be read from the sources (part 2).
+
 ## 2026-12-18: Checkmate mode: levels, correct moves, and which puzzles each mode serves
 Asked: The user asked for a "mate in N" puzzle mode, separate from the find-a-good-move game, with the player choosing which lengths to practise. How should lengths be grouped, which moves count as correct when the app runs no engine while playing, and which puzzles does each mode serve?
 Chose (user, 2026-12-18; written up in specs/mate_mode_spec.md): Five levels, mate in 1, 2, 3, 4 and 5+, multi-select. The Lichess rule: each move must match the puzzle's stored solution, but any checkmating move is accepted, and the defender's replies come from the solution. Puzzles come from the pinned Lichess dump with their solution lines stored. The 1,848 mate puzzles already in the bank play in both modes; newly imported ones play only in checkmate mode and get no Stockfish analysis. Random seeded sampling within a level. The spec was written in the design chat (the user's choice over drafting it in the dev tab).

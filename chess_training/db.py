@@ -44,7 +44,8 @@ metadata = MetaData(
 )
 
 PHASES = ("opening", "middlegame", "endgame")
-SOURCES = ("opening", "puzzle")  # "game" is added later (spec §2)
+SOURCES = ("opening", "puzzle", "mate_puzzle")  # "game" is added later (spec §2)
+# "mate_puzzle": imported for checkmate mode only (mate_mode_spec §5). Migration 0005.
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -106,9 +107,19 @@ position_sources = Table(
     # The opening of the game the puzzle came from (Lichess OpeningTags). Informational only:
     # never used for opening_name, which follows our own naming rule (spec §4). Migration 0002.
     Column("puzzle_opening_tags", ARRAY(Text)),
+    # Checkmate mode (mate_mode_spec §4). Migration 0005. The puzzle's moves after the
+    # opponent's first move, in UCI: player, defender, player…; a mate's last move mates.
+    Column("puzzle_solution", ARRAY(Text)),
+    Column("mate_in", SmallInteger),  # N for a mate-in-N puzzle, else NULL
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     CheckConstraint(_in("source", SOURCES), name="source"),
+    CheckConstraint(
+        "mate_in IS NULL OR (mate_in >= 1 AND "
+        "coalesce(array_length(puzzle_solution, 1), 0) = 2 * mate_in - 1)",
+        name="mate_in_matches_solution",
+    ),
     UniqueConstraint("source", "source_ref"),
+    Index("ix_position_sources_mate_in", "mate_in", postgresql_where=text("mate_in IS NOT NULL")),
 )
 
 position_moves = Table(

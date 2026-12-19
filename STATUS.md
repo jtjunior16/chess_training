@@ -1,11 +1,11 @@
 # Status
-_Last saved: 2026-12-18 20:08 · Overwritten in every PR, and by /project-format-toolkit:save-state when something changed since the last PR._
+_Last saved: 2026-12-18 20:18 · Overwritten in every PR, and by /project-format-toolkit:save-state when something changed since the last PR._
 
 ## Where things stand
 - The game plays from the position bank: `uv run --env-file .env uvicorn chess_training.app:app --reload`, then open http://localhost:8000 (`?id=<n>` for one position). A random bank position; after the move: the verdict, the count of acceptable moves, arrows for up to 3 of them, a "show all" toggle, and the 2nd-best move in red in only-move positions (move acceptance §8). No engine runs while playing, and there is no "only good move" checkbox. Win-% losses show one decimal ("lost 5.2 win-%"). Attempts aren't recorded yet.
 - Stack: FastAPI + python-chess, Postgres 16 in Docker, Stockfish 19 (pinned, `scripts/get_stockfish.py`) used only by the batch analysis, chessground 9.2.1 from a CDN. License GPL-3.0-or-later.
 - Position bank: 7,717 opening and 5,000 puzzle positions. The full analysis finished on 2026-11-11: every position with legal moves (12,715) is scored. The 2 checkmate boards are never served.
-- Specs in `specs/`: challenge mode = **ready**; checkmate mode (`mate_mode_spec.md`, mate in 1/2/3/4/5+) = **ready**, not started; position pipeline = **in progress** (step 6 part 1 of 3 built); move acceptance = **in progress** (everything built; G = L = 5 decided and in `config.yaml`); scoring = **in progress** (built, with blunder_line 15 and four difficulty buckets; the "only good move" claim removed, its column dropped by migration 0004; recording real moves and the Stats page are step 6 parts 2 and 3). `specs/spec_log.md` has the history.
+- Specs in `specs/`: challenge mode = **ready**; checkmate mode (`mate_mode_spec.md`, mate in 1/2/3/4/5+) = **in progress** (part 1 of 3: solution lines stored for the bank's 1,848 mate puzzles, migration 0005); position pipeline = **in progress** (step 6 part 1 of 3 built); move acceptance = **in progress** (everything built; G = L = 5 decided and in `config.yaml`); scoring = **in progress** (built, with blunder_line 15 and four difficulty buckets; the "only good move" claim removed, its column dropped by migration 0004; recording real moves and the Stats page are step 6 parts 2 and 3). `specs/spec_log.md` has the history.
 - Rules: universal-rules v1.7 (synced 2026-12-18). Every PR updates STATUS.md, and CI fails a PR that doesn't unless it has the `skip-status` label.
 - Design runs in a second Claude Code tab. It reads specs from main and writes new or updated specs only to `../chess_design_inbox/` (a folder next to the repo, outside it). The dev tab imports them by file name on a `docs/` branch. The full-bank tuning report is there: `acceptance_report_2026-11-16.txt`.
 
@@ -13,7 +13,7 @@ _Last saved: 2026-12-18 20:08 · Overwritten in every PR, and by /project-format
 - None.
 
 ## Next steps
-1. Build checkmate mode (`specs/mate_mode_spec.md`) in several PRs: a migration and solution lines for the bank's 1,848 mate puzzles, the importer for new mate puzzles (never analysed, never in the main game), then the mode in the API and page.
+1. Finish checkmate mode (`specs/mate_mode_spec.md`): part 2, the importer for new mate puzzles (never analysed, never in the main game); part 3, the mode in the API and page (`feat/mate-mode`, being built in parallel).
 2. Step 6 part 2: record each move in `attempts` (`scoring.record_attempt`).
 3. Step 6 part 3: the Stats page (layout placeholder: overall, then one table per breakdown, all-time and recent).
 4. When the design chat sends specs back (it is working on choosing the next position): import them from the inbox on a `docs/` branch.
