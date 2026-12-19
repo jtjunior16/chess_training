@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import hashlib
 import sys
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from chess_training.config import load_config  # noqa: E402
+from chess_training.download import open_url  # noqa: E402
 from chess_training.openings import openings_dir  # noqa: E402
 
 RAW_URL = "https://raw.githubusercontent.com/{repo}/{commit}/{name}"
@@ -37,7 +37,7 @@ def main() -> None:
             continue
         url = RAW_URL.format(repo=cfg["repo"], commit=cfg["commit"], name=name)
         print(f"Downloading {url}")
-        with urllib.request.urlopen(url) as resp:  # noqa: S310 (fixed https URL)
+        with open_url(url) as resp:
             data = resp.read()
         actual = sha256(data)
         if actual != expected:

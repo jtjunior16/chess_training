@@ -13,13 +13,13 @@ import hashlib
 import shutil
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from chess_training.config import load_config  # noqa: E402
+from chess_training.download import open_url  # noqa: E402
 from chess_training.puzzles import puzzles_path  # noqa: E402
 
 
@@ -41,7 +41,7 @@ def main() -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     print(f"Downloading {cfg['url']} (about 300 MB)")
     with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as tmp:
-        with urllib.request.urlopen(cfg["url"]) as resp:  # noqa: S310 (fixed https URL)
+        with open_url(cfg["url"]) as resp:
             shutil.copyfileobj(resp, tmp, 1 << 20)
     tmp_path = Path(tmp.name)
     actual = file_sha256(tmp_path)
