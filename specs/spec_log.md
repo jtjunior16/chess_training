@@ -11,7 +11,14 @@ _**Last revised** is the `Last revised` line at the top of each spec (ISO 8601 l
 | [position_pipeline_spec.md](position_pipeline_spec.md) | 2026-11-06 | 2026-11-16T11:42-08:00 | in progress | steps 1–5 of 6 (tables #9, phase labeller #10, opening importer #11, puzzle importer #13, batch analysis #16); full analysis run done; step 6 part 1 of 3 (the game reads from the bank, #26) |
 | [scoring_spec.md](scoring_spec.md) | 2026-11-11 | 2026-11-16T12:45-08:00 | in progress | §1–§7 built (attempts table #24, scoring #25); blunder_line and four buckets in config.yaml (#29); the claim removed (#30) and its column dropped (migration 0004, #31); the Stats page and real recording come with pipeline step 6 |
 | [move_acceptance_spec.md](move_acceptance_spec.md) | 2026-11-06 | 2026-11-16T12:45-08:00 | in progress | rule, verdict and tuning report built (#22); the §8 display (#26); G = L = 5 in config.yaml (§9, #29) |
+| [reports_spec.md](reports_spec.md) | 2026-12-18 | 2026-12-18T21:12-08:00 | ready | not started |
 | [mate_mode_spec.md](mate_mode_spec.md) | 2026-12-18 | 2026-12-18T20:18-08:00 | in progress | all of Decided: solution lines (#37), 25,785 new mate puzzles for checkmate mode only (#38), the mode in the API and page (#39); open questions on placeholders |
+
+## reports_spec.md
+
+| Date | Event | Status after | PR |
+|---|---|---|---|
+| 2026-12-18T21:12-08:00 | Created in the dev tab from the user's decisions (the user chose this over the design chat): a Reports tab separate from playing; the first report, which piece type moves at each move number (1–10 per side); two sources, real Lichess games and the bank's book lines; filters for piece type and colour; three views (multi-line chart, heatmap table, 100% stacked bars); 100,000 games. Open, with placeholders: which games and how they're pinned, speed/rating filters, castling, "both colours", which book lines, move count, defaults, chart library, tab layout, remembering choices. | ready | #42 |
 
 ## mate_mode_spec.md
 
