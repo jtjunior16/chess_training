@@ -26,14 +26,10 @@ from sqlalchemy import Connection, func, select
 
 from chess_training.db import position_sources, positions
 from chess_training.game import legal_dests
+from chess_training.mate_puzzles import LEVELS, level_of
+from chess_training.mate_puzzles import TOP_LEVEL as TOP
 
-LEVELS = (1, 2, 3, 4, 5)  # 5 means "mate in 5 or more" (§2)
-TOP = LEVELS[-1]
-
-
-def level_of(mate_in: int) -> int:
-    """The level a mate in N belongs to: N itself, with every N of 5 or more in level 5+."""
-    return min(mate_in, TOP)
+__all__ = ["LEVELS", "level_of"]  # re-exported for the app
 
 
 def level_label(level: int) -> str:
@@ -114,8 +110,9 @@ def choose_level(counts: dict[int, int], levels: Sequence[int], rng: random.Rand
     available = [lv for lv in parse_levels(levels) if counts.get(lv, 0) > 0]
     if not available:
         raise LookupError(
-            "No puzzles in the selected levels. Run: "
-            "uv run --env-file .env python -m chess_training.mate_puzzles backfill"
+            "No puzzles in the selected levels. Fill them with: "
+            "uv run --env-file .env python -m chess_training.mate_puzzles backfill "
+            "(then ... import)"
         )
     return rng.choice(available)
 
