@@ -11,12 +11,13 @@ _**Last revised** is the `Last revised` line at the top of each spec (ISO 8601 l
 | [position_pipeline_spec.md](position_pipeline_spec.md) | 2026-11-06 | 2026-11-16T11:42-08:00 | in progress | steps 1–5 of 6 (tables #9, phase labeller #10, opening importer #11, puzzle importer #13, batch analysis #16); full analysis run done; step 6 part 1 of 3 (the game reads from the bank, #26) |
 | [scoring_spec.md](scoring_spec.md) | 2026-11-11 | 2026-11-16T12:45-08:00 | in progress | §1–§7 built (attempts table #24, scoring #25); blunder_line and four buckets in config.yaml (#29); the claim removed (#30) and its column dropped (migration 0004, #31); the Stats page and real recording come with pipeline step 6 |
 | [move_acceptance_spec.md](move_acceptance_spec.md) | 2026-11-06 | 2026-11-16T12:45-08:00 | in progress | rule, verdict and tuning report built (#22); the §8 display (#26); G = L = 5 in config.yaml (§9, #29) |
-| [mate_mode_spec.md](mate_mode_spec.md) | 2026-12-18 | 2026-12-18T20:06-08:00 | ready | not started |
+| [mate_mode_spec.md](mate_mode_spec.md) | 2026-12-18 | 2026-12-18T20:18-08:00 | in progress | part 1 of 3: solution lines (migration 0005, backfill of the bank's 1,848 mate puzzles) |
 
 ## mate_mode_spec.md
 
 | Date | Event | Status after | PR |
 |---|---|---|---|
+| 2026-12-18T20:18-08:00 | **Built part 1 of 3 (§4, first half of §5):** migration 0005 adds `position_sources.puzzle_solution` and `mate_in` (checked: a mate in N has 2N − 1 moves), a partial index on `mate_in`, and the `mate_puzzle` source. `python -m chess_training.mate_puzzles backfill` filled all 1,848 bank mate puzzles from the pinned dump (1: 963, 2: 631, 3: 159, 4: 53, 5+: 42), with no invalid lines. Next: the importer (part 2), the mode (part 3). | in progress | this PR |
 | 2026-12-18T20:06-08:00 | Created: a checkmate mode (mate in N), separate from the find-a-good-move game, with a toggle. Decided by the user: levels mate in 1, 2, 3, 4 and 5+ (multi-select); the Lichess rule for correct moves (match the stored solution, any checkmating move accepted); puzzles from the pinned Lichess dump with their solution lines stored (needs a migration); the 1,848 mate puzzles already in the bank play in both modes, new ones only in checkmate mode and never analysed; random seeded sampling within a level. First drafted by the dev tab at 20:00 from the user's answers, then revised and marked ready in the design chat. Open, with placeholders: import sizes, choosing the next puzzle, default levels, after a wrong move, what the page shows, promotion, recording attempts, toggle layout, serving new puzzles in the main game later. | ready | #36 |
 
 ## challenge_mode_spec.md

@@ -1,6 +1,10 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (checkmate mode, part 1: solution lines)
+- Migration 0005 adds `puzzle_solution` and `mate_in` to `position_sources`. The backfill reads the 300 MB dump in about 20 s and filled all 1,848 bank mate puzzles: every Lichess line was legal, ended in mate and matched its tag. The 42 mates of 5+ are 5: 32, 6: 7, 8: 1, 9: 2.
+- PR 3 (the mode itself) is being built in parallel by a forked agent in its own git worktree under `.claude/worktrees/`. That folder isn't gitignored, and ruff scans it, so stage by file name and lint with `--exclude .claude`.
+
 ## 2026-12-18 (checkmate mode spec)
 - The user asked for a mate-in-N mode. Measured the supply first: after the quality filter the Lichess dump has 621,495 / 590,400 / 158,100 / 25,212 mates in 1–4, and 5,827 of 5+ (5: 4,434, 6: 1,001, 7: 308, 8: 65, 9: 15, 10: 4). Lichess's `mateIn5` tag means 5 or more.
 - The bank stores no puzzle solution lines, so even its 1,849 Stockfish mate positions can't be played move by move without a migration.
