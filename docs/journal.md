@@ -1,6 +1,10 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (rules synced to v1.7)
+- Synced the project-format-toolkit rules from v1.2 to v1.7: `.claude/universal-rules.md` and the guard and session-start hooks. The new rule (every PR updates STATUS.md) needed its CI step added to `.github/workflows/ci.yml` by hand, since ci.yml isn't a synced file.
+- The branch-name guard rejects dots, so `chore/sync-rules-v1.7` had to be `chore/sync-rules-v1-7`.
+
 ## 2026-11-16 (win-% with one decimal)
 - At L = 5, a move 5.24 below the best read "lost 5 win-%", which looked like it was inside the cap. Verdicts and the red 2nd-best label now show one decimal (#33), e.g. #4671 h4 reads "lost 5.2 win-%".
 - The move acceptance spec's examples still use whole numbers; it's noted in the spec log for the design chat to update.

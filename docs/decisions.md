@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-18: Adopt universal-rules v1.7 (every PR updates STATUS.md)
+Asked: Sync the project-format-toolkit rules from v1.2 to v1.7?
+Chose (user ran /project-format-toolkit:sync-rules): Yes. Every PR now overwrites STATUS.md on its branch before it is opened, written as it will read after the merge, and CI fails a PR that doesn't touch STATUS.md unless it carries the `skip-status` label. `/save-state` rewrites STATUS.md only if something changed since the last PR. The CI step was added to this project's own ci.yml by hand, keeping its project-specific steps (Stockfish download, migration check and round trip).
+Why: Main's STATUS.md is then current after every merge, instead of only after a save-state, and separate save-state PRs are needed only when nothing else is in progress.
+
 ## 2026-11-16: Win-% losses are shown with one decimal
 Asked: With L = 5, the h4 move in bank #4671 loses 5.24 win-% and is not acceptable, but its verdict read "Not acceptable (lost 5 win-%)", as if a loss of 5 failed. Show one decimal?
 Chose (user): Yes. The verdict reads "Not acceptable (lost 5.2 win-%)", and the 2nd-best label likewise ("Nf3: −12.3 win-%"). Move acceptance §4 and §8 give whole-number examples ("lost 9 win-%", "−12 win-%"); only the precision changes, not the wording.
