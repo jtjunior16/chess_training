@@ -149,6 +149,34 @@ def test_puzzle_source_stores_opening_tags(conn):
     assert stored == tags
 
 
+def test_mate_puzzle_source_and_solution(conn):
+    """Migration 0005: a mate puzzle's line must have 2N - 1 moves (mate_mode_spec §4)."""
+    pid = add_position(conn)
+    add_source(
+        conn,
+        pid,
+        source="mate_puzzle",
+        puzzle_solution=["b1b7", "g8h8", "a2a8"],
+        mate_in=2,
+    )
+    add_source(conn, pid, source_ref=TEST_REF + " plain")  # no mate_in, no solution: fine
+    add_source(conn, pid, source_ref=TEST_REF + " line only", puzzle_solution=["e2e4"])
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"puzzle_solution": ["b1b7", "g8h8"], "mate_in": 2},  # even length
+        {"puzzle_solution": ["a1a8"], "mate_in": 2},  # too short
+        {"puzzle_solution": None, "mate_in": 1},  # mate_in without a line
+        {"puzzle_solution": [], "mate_in": 0},  # N must be at least 1
+    ],
+)
+def test_mate_in_must_match_the_solution(conn, values):
+    pid = add_position(conn)
+    assert rejects(conn, add_source, pid, source="mate_puzzle", **values)
+
+
 def add_attempt(conn, position_id, **kw):
     values = {
         "position_id": position_id,

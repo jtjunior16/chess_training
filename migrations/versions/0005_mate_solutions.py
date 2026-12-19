@@ -58,7 +58,9 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_constraint("ck_position_sources_source", TABLE, type_="check")
-    op.create_check_constraint("ck_position_sources_source", TABLE, "source IN ('opening', 'puzzle')")
+    op.create_check_constraint(
+        "ck_position_sources_source", TABLE, "source IN ('opening', 'puzzle')"
+    )
     op.drop_index("ix_position_sources_mate_in", table_name=TABLE)
     op.drop_constraint("ck_position_sources_mate_in_matches_solution", TABLE, type_="check")
     op.drop_column(TABLE, "mate_in")
