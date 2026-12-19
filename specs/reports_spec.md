@@ -1,8 +1,8 @@
 # Feature spec: Reports tab (first report: which piece moves when)
 
-**Last revised:** 2026-12-18T21:12-08:00
+**Last revised:** 2026-12-18T21:17-08:00
 
-**Status: ready** (written in the dev tab from the user's decisions of 2026-12-18; every open question has a placeholder to build with)
+**Status: in progress** (part 1 of 2 built: the games sample; written in the dev tab from the user's decisions of 2026-12-18; every open question has a placeholder to build with)
 
 > For Claude Code. This spec was decided by the user in the dev tab, not the design chat (the user's choice, 2026-12-18); the design chat may refine it later. Implement what's under **Decided**. Do **not** pick answers for anything under **Open questions**: use the stated placeholder, make it easy to change, and flag it. Record each decision below in the project's decision log (Question → Choice → Why).
 
