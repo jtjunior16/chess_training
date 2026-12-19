@@ -7,6 +7,8 @@ spec §6): the verdict and the arrows always agree with the stored acceptable se
   A position is playable when it has stored scores for the current engine version. That leaves
   out the 2 boards with no legal moves (the checkmates ending "Fool's Mate" and "Sea-Cadet
   Mate"), which analysis skips; the positions one move earlier, with the mate to find, stay in.
+  It must also be a main-game position (pools.py): mate puzzles imported for checkmate mode only
+  are never served here, even if something gave them scores (mate_mode_spec §5).
 - `position_payload()`: what the page shows before the move.
 - `move_result()`: what the page shows after it (§8): the verdict, the count line, arrows for at
   most `max_arrows` acceptable moves, the whole set for "show all", and in only-move positions
@@ -30,6 +32,7 @@ from sqlalchemy import Connection, select
 from chess_training.acceptance import Acceptance, ScoredMove, judge
 from chess_training.config import load_config
 from chess_training.db import position_moves, positions
+from chess_training.pools import in_main_game
 
 POSITION_CHOICES = ("random",)
 
@@ -52,11 +55,12 @@ class GameSettings:
 
 
 def playable_ids(conn: Connection, engine_version: str) -> list[int]:
-    """Ids of bank positions with stored scores for `engine_version`, in id order."""
+    """Ids of main-game positions with stored scores for `engine_version`, in id order."""
     return list(
         conn.execute(
             select(position_moves.c.position_id)
-            .where(position_moves.c.engine_version == engine_version)
+            .join(positions, positions.c.id == position_moves.c.position_id)
+            .where(position_moves.c.engine_version == engine_version, in_main_game())
             .distinct()
             .order_by(position_moves.c.position_id)
         ).scalars()
@@ -74,9 +78,11 @@ def is_playable(conn: Connection, position_id: int, engine_version: str) -> bool
     return (
         conn.execute(
             select(position_moves.c.position_id)
+            .join(positions, positions.c.id == position_moves.c.position_id)
             .where(
                 position_moves.c.position_id == position_id,
                 position_moves.c.engine_version == engine_version,
+                in_main_game(),
             )
             .limit(1)
         ).first()
