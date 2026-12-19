@@ -1,6 +1,12 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-18 (checkmate mode spec)
+- The user asked for a mate-in-N mode. Measured the supply first: after the quality filter the Lichess dump has 621,495 / 590,400 / 158,100 / 25,212 mates in 1–4, and 5,827 of 5+ (5: 4,434, 6: 1,001, 7: 308, 8: 65, 9: 15, 10: 4). Lichess's `mateIn5` tag means 5 or more.
+- The bank stores no puzzle solution lines, so even its 1,849 Stockfish mate positions can't be played move by move without a migration.
+- Docker hit `ERROR_NO_SYSTEM_RESOURCES` again after 14 days of uptime. No other WSL distro was running, and 6 GB of RAM and 12 GB of commit were free, so memory wasn't short. The user rebooted before a `wsl --shutdown` retry finished, and the reboot fixed it. `.wslconfig` is still 3 GB.
+- Imported `specs/mate_mode_spec.md` (ready, 20:06) from the inbox. The dev tab drafted it at 20:00 from the user's answers; the design chat revised it.
+
 ## 2026-12-18 (rules synced to v1.7)
 - Synced the project-format-toolkit rules from v1.2 to v1.7: `.claude/universal-rules.md` and the guard and session-start hooks. The new rule (every PR updates STATUS.md) needed its CI step added to `.github/workflows/ci.yml` by hand, since ci.yml isn't a synced file.
 - The branch-name guard rejects dots, so `chore/sync-rules-v1.7` had to be `chore/sync-rules-v1-7`.
