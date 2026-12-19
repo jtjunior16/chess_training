@@ -77,3 +77,35 @@ button {
   padding: 0.5rem 1rem;
   cursor: pointer;
 }
+.modes {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.mode {
+  flex: 1;
+  background: #3a3734;
+  color: #e8e6e3;
+  border: 2px solid #555;
+  border-radius: 4px;
+}
+.mode.active {
+  background: #629924;
+  border-color: #629924;
+  color: #fff;
+  font-weight: 700;
+}
+.levels {
+  border: 1px solid #555;
+  border-radius: 6px;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+}
+.levels label {
+  display: inline-block;
+  margin: 0.2rem 0.75rem 0.2rem 0;
+  white-space: nowrap;
+}
+.line {
+  font-family: ui-monospace, monospace;
+}
