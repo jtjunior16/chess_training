@@ -93,7 +93,10 @@ def bank(conn):
 def client(conn, bank):
     app.dependency_overrides[get_conn] = lambda: conn
     app.dependency_overrides[get_game_config] = lambda: CFG
-    app.dependency_overrides[get_mate_config] = lambda: {"default_levels": [2]}
+    app.dependency_overrides[get_mate_config] = lambda: {
+        "default_levels": [2],
+        "auto_next_delay_ms": 700,
+    }
     try:
         yield TestClient(app)
     finally:
@@ -241,6 +244,14 @@ def test_mate_levels_lists_five_levels_and_the_defaults(client):
     body = client.get("/api/mate/levels").json()
     assert [lv["label"] for lv in body["levels"]][-1] == "Mate in 5+"
     assert body["default_levels"] == [2]
+    assert body["auto_next_delay_ms"] == 700
+
+
+def test_next_button_and_auto_next_sit_under_the_board(client):
+    """On a small screen the side panel stacks below the board, so the button lives with it."""
+    html = client.get("/").text
+    board_col = html[html.index('class="board-col"') : html.index('class="side"')]
+    assert 'id="next"' in board_col and 'id="auto-next"' in board_col
 
 
 def test_mate_next_serves_a_puzzle_without_its_solution(client, mate_puzzle):

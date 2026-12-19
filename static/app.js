@@ -18,6 +18,15 @@ let puzzle = null; // checkmate mode: the current puzzle
 let mateFen = null; // its board before the player's next move
 let movesSoFar = []; // solution moves played so far (player + defender), UCI
 let mateOver = false;
+let autoNextDelay = 1500; // ms after a solve, from /api/mate/levels (config mate_mode)
+let autoNextTimer = null;
+
+// Auto-next (the user's request, 2026-12-18): after a solve, load the next puzzle on its own.
+// A wrong move never moves on by itself: the solution stays up until "Next puzzle".
+function cancelAutoNext() {
+  clearTimeout(autoNextTimer);
+  autoNextTimer = null;
+}
 
 function formatScore(m) {
   // Scores are from the mover's point of view (the side to move).
@@ -165,6 +174,7 @@ async function loadLevels() {
     label.append(box, ` ${lv.label}`);
     $("levels").append(label);
   }
+  autoNextDelay = got.data.auto_next_delay_ms ?? autoNextDelay;
 }
 
 const selectedLevels = () =>
@@ -190,6 +200,7 @@ function setBoard(fen, turn, dests, lastMove) {
 }
 
 async function loadMate() {
+  cancelAutoNext();
   $("result").hidden = true;
   $("result").innerHTML = "";
   $("meta").textContent = "";
@@ -254,6 +265,13 @@ async function onMateMove(orig, dest) {
     setBoard(r.fen, opponent, null, squares(r.move.uci));
     $("result").innerHTML = `<p class="verdict good"><b>Solved!</b></p>
       <p class="line">${escapeHtml(r.moves_played)}</p>`;
+    if ($("auto-next").checked) {
+      const solved = puzzle.id;
+      $("result").insertAdjacentHTML("beforeend", '<p class="small">Next puzzle in a moment…</p>');
+      autoNextTimer = setTimeout(() => {
+        if (mode === "mate" && puzzle && puzzle.id === solved) loadMate();
+      }, autoNextDelay);
+    }
     return;
   }
   // PLACEHOLDER (open question "After a wrong move"): the puzzle ends and shows the solution.
@@ -267,12 +285,14 @@ async function onMateMove(orig, dest) {
 // ---------------------------------------------------------------- modes
 
 function setMode(next) {
+  cancelAutoNext();
   mode = next;
   for (const [id, m] of [["mode-best", "best"], ["mode-mate", "mate"]]) {
     $(id).classList.toggle("active", mode === m);
     $(id).setAttribute("aria-pressed", String(mode === m));
   }
   $("levels").hidden = mode !== "mate";
+  $("auto-next-label").hidden = mode !== "mate";
   $("show-all-label").hidden = true;
   $("title").textContent = mode === "mate" ? "Find the checkmate" : "Find the best move";
   $("next").textContent = mode === "mate" ? "Next puzzle" : "Next position";
@@ -284,7 +304,9 @@ function setMode(next) {
 $("mode-best").addEventListener("click", () => mode !== "best" && setMode("best"));
 $("mode-mate").addEventListener("click", () => mode !== "mate" && setMode("mate"));
 $("show-all").addEventListener("change", () => result && drawArrows());
+$("auto-next").addEventListener("change", () => !$("auto-next").checked && cancelAutoNext());
 $("next").addEventListener("click", () => {
+  cancelAutoNext();
   if (location.search) history.replaceState(null, "", location.pathname); // leave ?id= behind
   if (mode === "mate") loadMate();
   else loadPosition();
