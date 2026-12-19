@@ -188,7 +188,9 @@ game:
   max_arrows: 3             # arrows for at most this many acceptable moves (decided, move acceptance §8)
 
 mate_mode:
-  # Checkmate mode (specs/mate_mode_spec.md). Import with:
+  # Checkmate mode (specs/mate_mode_spec.md). Levels 1-5, where 5 means "mate in 5 or more".
+  default_levels: [1, 2, 3, 4, 5]   # PLACEHOLDER (open question): all five checked at first
+  # Import with:
   #   uv run --env-file .env python -m chess_training.mate_puzzles import
   # Quality filter: the puzzles: section's min_nb_plays and min_popularity (spec §6).
   import_per_level:          # PLACEHOLDER (open question): new puzzles per level; "all" = every candidate
