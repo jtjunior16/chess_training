@@ -10,15 +10,18 @@ Run: uv run --env-file .env uvicorn chess_training.app:app --reload   then open 
 
 from __future__ import annotations
 
+import os
 import random
-from collections.abc import Iterator
+import subprocess
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import Annotated
 
 import chess
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -26,7 +29,7 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 
 from chess_training.acceptance import AcceptanceSettings, acceptable_set, load_moves
-from chess_training.config import load_config
+from chess_training.config import ROOT, load_config
 from chess_training.game import (
     GameSettings,
     is_playable,
@@ -59,6 +62,58 @@ async def _no_stale_page_files(request: Request, call_next):
     if not request.url.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-cache")
     return response
+
+
+# ---------------------------------------------------------------- close app (the user's request,
+# 2026-12-22): stop the database container, then exit. The launcher (scripts/run_app.ps1) waits
+# on this process, so its window closes when the app exits.
+SHUTDOWN_HEADER = "X-Chess-Training"
+SHUTDOWN_VALUE = "close"
+
+
+@dataclass(frozen=True)
+class ShutdownActions:
+    stop_database: Callable[[], bool]  # True if the container stopped
+    exit_app: Callable[[], None]
+
+
+def _stop_database() -> bool:
+    """`docker compose stop`: the container stops and its volume (the data) stays."""
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed command, no user input
+            ["docker", "compose", "stop"],  # noqa: S607
+            cwd=ROOT,
+            capture_output=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0
+
+
+def _exit_app() -> None:
+    time.sleep(0.3)  # let the reply reach the page first
+    os._exit(0)
+
+
+def get_shutdown_actions() -> ShutdownActions:
+    """Tests override this, so they never stop Docker or exit."""
+    return ShutdownActions(_stop_database, _exit_app)
+
+
+@app.post("/api/shutdown")
+def shutdown(
+    background: BackgroundTasks,
+    actions: Annotated[ShutdownActions, Depends(get_shutdown_actions)],
+    x_chess_training: Annotated[str | None, Header()] = None,
+) -> dict:
+    """Close the app from its own page. The custom header is the guard: another website can't
+    send it to localhost without a CORS preflight, which this app never allows."""
+    if x_chess_training != SHUTDOWN_VALUE:
+        raise HTTPException(403, f"Missing the {SHUTDOWN_HEADER} header")
+    stopped = actions.stop_database()
+    background.add_task(actions.exit_app)  # runs after the reply is sent
+    return {"database_stopped": stopped}
 
 
 @app.exception_handler(OperationalError)

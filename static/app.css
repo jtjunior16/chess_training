@@ -167,6 +167,26 @@ button {
   font-weight: 700;
 }
 
+.close-app {
+  margin: 0 0 0.35rem auto; /* pushed to the right end of the tab bar */
+  align-self: center;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.75rem;
+  color: #bababa;
+  background: transparent;
+  border: 1px solid #555;
+  border-radius: 4px;
+}
+.close-app:hover:not(:disabled) {
+  color: #fff;
+  border-color: #c33;
+  background: #4a2323;
+}
+.closed {
+  padding: 3rem 2rem;
+  color: #e8e6e3;
+}
+
 /* ---------------------------------------------------------------- reports (specs/reports_spec.md) */
 .report {
   max-width: 1000px;

@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-22: A Close app button that stops the database and the app
+Asked: The user asked for a "Close app" button that turns off the Docker container, closes the launcher window and shuts down the app.
+Chose (user, after Claude's plan): A button in the tab bar on both pages, with a confirm. `POST /api/shutdown` runs `docker compose stop` (stop, not down: the data volume stays), replies, then exits the process; the launcher's window closes because it waits on that process. Docker Desktop keeps running. The endpoint requires a custom `X-Chess-Training: close` header.
+Why: Stopping Docker Desktop too would make the next start slow and could affect other projects. Any website open in the browser can send a plain POST to localhost, but adding a custom header needs a CORS preflight, which the app never grants, so only the app's own page can close it. If the stop fails, the app still exits and the page says the database is still running.
+
 ## 2026-12-21: Pages and their files are sent with Cache-Control: no-cache
 Asked: After an update, a browser refresh kept the old page script, so the new Retry button never turned on. How should the app stop browsers using stale files?
 Chose (user, after Claude's recommendation): A middleware adds `Cache-Control: no-cache` to every response outside `/api/` (pages, scripts, styles). Version numbers in the file names (cache busting) were the alternative.
