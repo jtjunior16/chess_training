@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-21 (desktop launcher)
+- Added `scripts/run_app.ps1` and a "Chess Training" desktop shortcut that runs it: it starts Docker Desktop if needed, the database (`docker compose up -d --wait`), then the app, and opens the browser. If the app already answers, it only opens the browser (0.8 s). From cold, the app answered in about 14 s.
+- Two Windows PowerShell 5.1 traps found while testing: with `$ErrorActionPreference = "Stop"`, a native command's stderr (`docker info` when Docker is down, `docker compose` progress) becomes a terminating error, so those run through `cmd /c`. And `Invoke-WebRequest http://localhost:8000` timed out because `localhost` resolved to IPv6 first while uvicorn listens on 127.0.0.1 only; the checks use 127.0.0.1.
+- The shortcut lives on the desktop, outside the repo. Recreate it by pointing a shortcut at `powershell.exe -NoProfile -File <repo>\scripts\run_app.ps1`.
+
 ## 2026-12-18 (reports: the tab)
 - Built the Reports tab: `/reports`, with source, colour, piece and view filters, and a line chart, a heatmap table and 100% stacked bars (Chart.js 4.4.1 from a CDN). Counting the 100,000 games takes 1.4 s the first time and is cached after (3 ms).
 - Real games vs book lines: White's first move is a pawn 96% of the time in both, but Black's first move is a pawn in 90% of real games and only 77% of book lines (book theory over-represents 1...Nf6 lines). By move 5 real games are close to even between the sides: pawn 38%, knight 25–27%, bishop 24%.
