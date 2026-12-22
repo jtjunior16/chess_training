@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-21: A Retry button that resets the current puzzle or position
+Asked: The user asked for a retry, shown as a symbol rather than the word, that resets the puzzle after a wrong move.
+Chose (user, after Claude's plan): A ↻ button next to Next, in both modes. It goes back to the start of the puzzle (not one move back) and is enabled from the first move on, after a solve too. It keeps the accessible name "Retry" and a "Retry" tooltip. The solution stays shown after a wrong move, so a retry is practice, not a fresh test.
+Why: A full reset is the simplest rule and matches "resets the puzzle". When attempts are recorded (step 6 part 2), only the first try at a puzzle should count, so retries can't raise accuracy. This is outside mate_mode_spec, like Auto-next, so the design chat should fold it in.
+
 ## 2026-12-18: The piece-by-move report shows shares of all moves, even with pieces hidden
 Asked: The reports spec has a piece-type filter and a 100% stacked bar view. When some pieces are hidden, should the remaining shares be re-scaled to add up to 100%?
 Chose (Claude, flagged in the PR): No. Every view shows each piece's share of all moves at that move number, so a filter only hides series; the stacked bars then stop short of 100%, and the page says why. Colours are fixed per piece (the dataviz palette's validated slots 1–7, dark steps, on its validated dark surface), so hiding a piece never repaints the others.

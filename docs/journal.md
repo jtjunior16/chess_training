@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-21 (retry button)
+- Added a ↻ Retry button next to Next, under the board, in both modes. It puts the current checkmate puzzle back at its first move, or the current position back before the move, with the result and arrows cleared. It reuses the puzzle the page already holds, so there's no new fetch, and it cancels a pending Auto-next. It's greyed out until the first move.
+- A counter (`boardToken`) goes up on every reset, so a server reply that arrives after a retry is dropped and can't paint over the reset board. The same check covers the 350 ms delay before the defender's reply is shown.
+- Checked by tests (the button is under the board, shows the symbol, has the accessible name "Retry" and starts disabled), tree-sitter (no syntax errors) and the element ids. Not tried in a browser yet.
+
 ## 2026-12-21 (desktop launcher)
 - Added `scripts/run_app.ps1` and a "Chess Training" desktop shortcut that runs it: it starts Docker Desktop if needed, the database (`docker compose up -d --wait`), then the app, and opens the browser. If the app already answers, it only opens the browser (0.8 s). From cold, the app answered in about 14 s.
 - Two Windows PowerShell 5.1 traps found while testing: with `$ErrorActionPreference = "Stop"`, a native command's stderr (`docker info` when Docker is down, `docker compose` progress) becomes a terminating error, so those run through `cmd /c`. And `Invoke-WebRequest http://localhost:8000` timed out because `localhost` resolved to IPv6 first while uvicorn listens on 127.0.0.1 only; the checks use 127.0.0.1.

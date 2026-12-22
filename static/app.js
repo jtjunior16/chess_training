@@ -20,6 +20,19 @@ let movesSoFar = []; // solution moves played so far (player + defender), UCI
 let mateOver = false;
 let autoNextDelay = 1500; // ms after a solve, from /api/mate/levels (config mate_mode)
 let autoNextTimer = null;
+let boardToken = 0; // bumped on every reset, so a reply that arrives late is ignored
+
+// Retry (the user's request, 2026-12-21): put the current puzzle or position back at its start.
+// It reuses what the page already has, so no new fetch. Greyed out until the first move.
+function setRetry(enabled) {
+  $("retry").disabled = !enabled;
+}
+
+function retry() {
+  cancelAutoNext();
+  if (mode === "mate" && puzzle) startMate();
+  else if (mode === "best" && position) showPosition();
+}
 
 // Auto-next (the user's request, 2026-12-18): after a solve, load the next puzzle on its own.
 // A wrong move never moves on by itself: the solution stays up until "Next puzzle".
@@ -61,6 +74,7 @@ async function fetchJson(url, options) {
 }
 
 async function loadPosition() {
+  setRetry(false);
   // ?id=123 in the page URL serves that bank position (handy for checking one).
   const id = new URLSearchParams(location.search).get("id");
   const got = await fetchJson(id ? `/api/position?id=${encodeURIComponent(id)}` : "/api/position");
@@ -69,6 +83,12 @@ async function loadPosition() {
     return;
   }
   position = got.data;
+  showPosition();
+}
+
+function showPosition() {
+  boardToken++;
+  setRetry(false);
   result = null;
 
   $("result").hidden = true;
@@ -106,6 +126,8 @@ function onMove(orig, dest) {
 }
 
 async function onBestMove(orig, dest) {
+  const token = boardToken;
+  setRetry(true);
   cg.set({ movable: { color: undefined, dests: new Map() } }); // lock the board
   $("result").hidden = false;
   $("result").textContent = "Checking…";
@@ -115,6 +137,7 @@ async function onBestMove(orig, dest) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ position_id: position.id, move: orig + dest }),
   });
+  if (token !== boardToken) return; // retried while waiting
   if (!got.ok) {
     $("result").textContent = `Error: ${got.error}`;
     return;
@@ -201,6 +224,7 @@ function setBoard(fen, turn, dests, lastMove) {
 
 async function loadMate() {
   cancelAutoNext();
+  setRetry(false);
   $("result").hidden = true;
   $("result").innerHTML = "";
   $("meta").textContent = "";
@@ -215,6 +239,14 @@ async function loadMate() {
     return;
   }
   puzzle = got.data;
+  startMate();
+}
+
+function startMate() {
+  boardToken++;
+  setRetry(false);
+  $("result").hidden = true;
+  $("result").innerHTML = "";
   mateFen = puzzle.fen;
   movesSoFar = [];
   mateOver = false;
@@ -231,6 +263,8 @@ async function loadMate() {
 
 async function onMateMove(orig, dest) {
   if (mateOver) return;
+  const token = boardToken;
+  setRetry(true);
   cg.set({ movable: { color: undefined, dests: new Map() } }); // lock the board
   $("result").hidden = false;
   $("result").textContent = "Checking…";
@@ -240,6 +274,7 @@ async function onMateMove(orig, dest) {
     // The server picks a promotion piece (mate.promotion_for placeholder).
     body: JSON.stringify({ puzzle_id: puzzle.id, moves_so_far: movesSoFar, move: orig + dest }),
   });
+  if (token !== boardToken) return; // retried while waiting
   if (!got.ok) {
     $("result").textContent = `Error: ${got.error}`;
     setBoard(mateFen, puzzle.turn, null); // stays locked; "Next puzzle" moves on
@@ -254,6 +289,7 @@ async function onMateMove(orig, dest) {
       <p class="small">Mate in ${r.moves_left} more.</p>`;
     // Let the player's move land before the reply is played.
     setTimeout(() => {
+      if (token !== boardToken) return;
       mateFen = r.fen;
       setBoard(r.fen, puzzle.turn, r.dests, squares(r.reply.uci));
     }, 350);
@@ -305,6 +341,7 @@ $("mode-best").addEventListener("click", () => mode !== "best" && setMode("best"
 $("mode-mate").addEventListener("click", () => mode !== "mate" && setMode("mate"));
 $("show-all").addEventListener("change", () => result && drawArrows());
 $("auto-next").addEventListener("change", () => !$("auto-next").checked && cancelAutoNext());
+$("retry").addEventListener("click", retry);
 $("next").addEventListener("click", () => {
   cancelAutoNext();
   if (location.search) history.replaceState(null, "", location.pathname); // leave ?id= behind
