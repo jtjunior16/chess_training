@@ -254,6 +254,16 @@ def test_next_button_and_auto_next_sit_under_the_board(client):
     assert 'id="next"' in board_col and 'id="auto-next"' in board_col
 
 
+def test_retry_button_is_a_symbol_under_the_board_and_starts_disabled(client):
+    """Retry shows ↻, not a word; it stays named for screen readers and greyed out until a move."""
+    html = client.get("/").text
+    board_col = html[html.index('class="board-col"') : html.index('class="side"')]
+    start = board_col.index('id="retry"')
+    tag = board_col[board_col.rindex("<button", 0, start) : board_col.index("</button>", start)]
+    assert "&#x21BB;" in tag and 'aria-label="Retry"' in tag and "disabled" in tag
+    assert ">Retry<" not in tag
+
+
 def test_mate_next_serves_a_puzzle_without_its_solution(client, mate_puzzle):
     # The default levels here are [2]; the real bank may hold other mate-in-2 puzzles too.
     body = client.get("/api/mate/next").json()

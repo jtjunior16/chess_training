@@ -30,6 +30,15 @@ main {
   gap: 1rem;
   flex-wrap: wrap;
 }
+.retry {
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.45rem 0.8rem;
+}
+.retry:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .auto-next {
   cursor: pointer;
   user-select: none;
