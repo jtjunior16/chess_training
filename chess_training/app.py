@@ -50,6 +50,17 @@ app = FastAPI(title="chess_training")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+@app.middleware("http")
+async def _no_stale_page_files(request: Request, call_next):
+    """Pages and their scripts and styles carry `Cache-Control: no-cache`, so the browser checks
+    for a new version on every load (a cheap 304 when nothing changed). Without it, a plain
+    refresh after an update could pair the new page with the browser's stored old script."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
+
 @app.exception_handler(OperationalError)
 @app.exception_handler(InterfaceError)
 def _database_error(request: Request, exc: DBAPIError) -> JSONResponse:

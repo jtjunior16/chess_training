@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-21 (no stale page files)
+- The user's Retry button never turned on, even after a refresh. The running app served the new script; the browser had kept its stored copy of the old `app.js`. The app sent no `Cache-Control`, so Edge guessed how long the copy stayed good (a share of the time since it last changed), and a plain refresh revalidates only the page itself. The new page's button starts disabled and the old script never enables it.
+- Fix: every response outside `/api/` carries `Cache-Control: no-cache`, so the browser asks each time and gets a 304 when nothing changed.
+- First browser test in this project: Playwright driving the Edge already installed on Windows (`channel="msedge"`, no browser download), run from a scratch folder. It played a wrong mate-in-1 move, pressed Retry and moved again. Worth reusing for the other "not tried in a browser" items.
+
 ## 2026-12-21 (retry button)
 - Added a ↻ Retry button next to Next, under the board, in both modes. It puts the current checkmate puzzle back at its first move, or the current position back before the move, with the result and arrows cleared. It reuses the puzzle the page already holds, so there's no new fetch, and it cancels a pending Auto-next. It's greyed out until the first move.
 - A counter (`boardToken`) goes up on every reset, so a server reply that arrives after a retry is dropped and can't paint over the reset board. The same check covers the 350 ms delay before the defender's reply is shown.

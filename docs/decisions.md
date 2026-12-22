@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-21: Pages and their files are sent with Cache-Control: no-cache
+Asked: After an update, a browser refresh kept the old page script, so the new Retry button never turned on. How should the app stop browsers using stale files?
+Chose (user, after Claude's recommendation): A middleware adds `Cache-Control: no-cache` to every response outside `/api/` (pages, scripts, styles). Version numbers in the file names (cache busting) were the alternative.
+Why: The app runs on localhost, so a check on every load costs almost nothing (a 304 with the ETag), and no build step or file renaming is needed. API responses are left as they are.
+
 ## 2026-12-21: A Retry button that resets the current puzzle or position
 Asked: The user asked for a retry, shown as a symbol rather than the word, that resets the puzzle after a wrong move.
 Chose (user, after Claude's plan): A ↻ button next to Next, in both modes. It goes back to the start of the puzzle (not one move back) and is enabled from the first move on, after a solve too. It keeps the accessible name "Retry" and a "Retry" tooltip. The solution stays shown after a wrong move, so a retry is practice, not a fresh test.
