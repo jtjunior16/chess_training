@@ -1,6 +1,12 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-22 (engine analysis)
+- Built the Analyze button (specs/analysis_spec.md): Stockfish runs live in the app, only after the move is judged and only on request. One engine process starts on the first request; a lock runs one analysis at a time. Depth 18 with 3 lines took 0.4-0.8 s in four test positions (1-4 threads made little difference; 2 kept).
+- Checked in headless Edge in both modes: the button is hidden before the move, a wrong mate move gets three lines from the player's view, stepping highlights the move and shows the position, Start position analyses the puzzle's first position (the stored mate was found), exploring a move re-analyses, Back returns, and Retry ends it. Screenshots at desktop and phone widths.
+- In one sharp middlegame the 3 s cap stopped the search at depth 14; the panel shows the depth reached. If that happens often, raise `live_analysis.max_seconds`.
+- After your move, the lines are ordered by the opponent's best defence, since it's their turn. So "+7.82" can come before "mate in 11": the mate needs the opponent to defend badly.
+
 ## 2026-12-22 (close app button)
 - Added a "Close app" button at the right of the tab bar on both pages. After a confirm, the page calls `POST /api/shutdown`; the app runs `docker compose stop` (the data volume stays), replies, then exits. The launcher waits on the app's process, so its window closes by itself. The page then says the app is closed, since a page can't close a tab it didn't open.
 - Checked for real: the app started the way the launcher starts it, the button clicked in headless Edge, the launcher's process exited with 0, the app stopped answering and the container showed "Exited (0)". Screenshots at desktop and phone widths.

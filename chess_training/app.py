@@ -40,6 +40,13 @@ from chess_training.game import (
     position_payload,
 )
 from chess_training.games import GamesSettings
+from chess_training.live_engine import (
+    BadRequest,
+    EngineMissing,
+    LiveEngine,
+    LiveSettings,
+    analyse_position,
+)
 from chess_training.mate import LEVELS, judge, level_label, load_puzzle, parse_levels
 from chess_training.mate import pick_puzzle as pick_mate_puzzle
 from chess_training.mate import puzzle_payload as mate_puzzle_payload
@@ -99,6 +106,37 @@ def _exit_app() -> None:
 def get_shutdown_actions() -> ShutdownActions:
     """Tests override this, so they never stop Docker or exit."""
     return ShutdownActions(_stop_database, _exit_app)
+
+
+# ---------------------------------------------------------------- engine analysis
+# (specs/analysis_spec.md): Stockfish runs live only here, when the player presses Analyze
+# after their move. Verdicts never use it.
+
+
+@cache
+def _live_engine() -> LiveEngine:
+    return LiveEngine(LiveSettings.from_config())
+
+
+def get_live_engine() -> LiveEngine:
+    """Tests override this with a fake engine."""
+    return _live_engine()
+
+
+class AnalyseRequest(BaseModel):
+    fen: str
+    move: str | None = None  # UCI, played before the analysis (your move, or an explored one)
+    pov: str  # "white" | "black": the side the player moved for
+
+
+@app.post("/api/analyse")
+def analyse(req: AnalyseRequest, engine: Annotated[LiveEngine, Depends(get_live_engine)]) -> dict:
+    try:
+        return analyse_position(engine, req.fen, req.move, req.pov, engine.settings.max_plies)
+    except BadRequest as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except EngineMissing as exc:
+        raise HTTPException(503, str(exc)) from exc
 
 
 @app.post("/api/shutdown")

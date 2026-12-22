@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-22: Analysis scores read from the player's side
+Asked: The live analysis needs a sign convention for its scores (analysis_spec open question "which way scores read").
+Chose (Claude, placeholder, flagged in the PR): The player's view, as in the rest of the page: + is good for the side the player moved for, labelled "scores from your view". One function (`live_engine.score_for`) sets it.
+Why: The find-a-good-move scores already read this way, and two conventions on one page would confuse more than either one. The user asked on 2026-12-21 whether Black's scores should read the Lichess way (White's view) and chose no action for now; switching both later is one small change.
+
 ## 2026-12-22: Live engine analysis after a move, on request (specs/analysis_spec.md)
 Asked: The user wants to see how the game goes on after a move, right or wrong, but not for every puzzle: an option to turn the engine on. Until now no engine ran while playing.
 Chose (user, after Claude's proposal): An Analyze button after the move is judged, in both modes, running the pinned Stockfish live at depth 18. It shows the best lines after the player's move or from the start, steps through them, and lets the player explore by moving pieces. The spec is written in the dev tab, like the reports spec.

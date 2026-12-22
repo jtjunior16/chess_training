@@ -144,6 +144,68 @@ button {
   font-family: ui-monospace, monospace;
 }
 
+/* ---------------------------------------------------------------- engine analysis (specs/analysis_spec.md) */
+.analysis {
+  background: #312e2b;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+.analysis-head {
+  margin-bottom: 0.5rem;
+}
+.roots {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.analysis button {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+}
+.root.active {
+  background: #629924;
+  color: #fff;
+  border-color: #629924;
+}
+.lines {
+  margin: 0.5rem 0;
+  padding-left: 1.4rem;
+}
+.lines li {
+  cursor: pointer;
+  padding: 0.2rem 0.3rem;
+  border-radius: 4px;
+  line-height: 1.5;
+}
+.lines li:hover {
+  background: #3a3734;
+}
+.lines li.selected {
+  background: #3a3734;
+  outline: 1px solid #555;
+}
+.lines .score {
+  display: inline-block;
+  min-width: 4.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lines .ply.here {
+  background: #2370cd;
+  color: #fff;
+  border-radius: 3px;
+  padding: 0 0.2rem;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.analysis .back {
+  margin-top: 0.25rem;
+}
+
 /* ---------------------------------------------------------------- tabs (Play | Reports) */
 .tabs {
   display: flex;

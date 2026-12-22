@@ -4,6 +4,7 @@
 // - Checkmate: mate-in-N puzzles from the selected levels. The server judges each move and plays
 //   the defender's reply; the solution only reaches the page when the puzzle ends.
 import { Chessground } from "https://cdn.jsdelivr.net/npm/chessground@9.2.1/dist/chessground.js";
+import * as analysis from "./analysis.js";
 
 const $ = (id) => document.getElementById(id);
 const BRUSHES = ["green", "blue", "yellow"]; // arrows for acceptable moves #1, #2, #3
@@ -28,7 +29,24 @@ function setRetry(enabled) {
   $("retry").disabled = !enabled;
 }
 
+// Engine analysis (specs/analysis_spec.md): the Analyze button appears once the move is judged
+// (§1) and offers what to analyse; Next, Retry and a mode switch end it (§7).
+let analyzeWith = null; // { startFen, beforeFen, yourMove, pov } for analysis.start
+
+function offerAnalysis(options) {
+  analyzeWith = options;
+  $("analyze").hidden = false;
+  $("analyze").disabled = false;
+}
+
+function endAnalysis() {
+  analysis.stop();
+  analyzeWith = null;
+  $("analyze").hidden = true;
+}
+
 function retry() {
+  endAnalysis();
   cancelAutoNext();
   if (mode === "mate" && puzzle) startMate();
   else if (mode === "best" && position) showPosition();
@@ -74,6 +92,7 @@ async function fetchJson(url, options) {
 }
 
 async function loadPosition() {
+  endAnalysis();
   setRetry(false);
   // ?id=123 in the page URL serves that bank position (handy for checking one).
   const id = new URLSearchParams(location.search).get("id");
@@ -122,6 +141,7 @@ function showPosition() {
 }
 
 function onMove(orig, dest) {
+  if (analysis.isActive()) return analysis.onMove(orig, dest);
   return mode === "mate" ? onMateMove(orig, dest) : onBestMove(orig, dest);
 }
 
@@ -144,6 +164,7 @@ async function onBestMove(orig, dest) {
   }
   result = got.data;
   showResult();
+  offerAnalysis({ startFen: position.fen, beforeFen: position.fen, yourMove: result.player.uci, pov: position.turn });
 }
 
 function drawArrows() {
@@ -223,6 +244,7 @@ function setBoard(fen, turn, dests, lastMove) {
 }
 
 async function loadMate() {
+  endAnalysis();
   cancelAutoNext();
   setRetry(false);
   $("result").hidden = true;
@@ -296,6 +318,7 @@ async function onMateMove(orig, dest) {
     return;
   }
   mateOver = true;
+  offerAnalysis({ startFen: puzzle.fen, beforeFen: mateFen, yourMove: r.move.uci, pov: puzzle.turn });
   if (r.status === "solved") {
     // PLACEHOLDER (open question "What the page shows after a solve"): "Solved" and the moves.
     setBoard(r.fen, opponent, null, squares(r.move.uci));
@@ -321,6 +344,7 @@ async function onMateMove(orig, dest) {
 // ---------------------------------------------------------------- modes
 
 function setMode(next) {
+  endAnalysis();
   cancelAutoNext();
   mode = next;
   for (const [id, m] of [["mode-best", "best"], ["mode-mate", "mate"]]) {
@@ -342,6 +366,12 @@ $("mode-mate").addEventListener("click", () => mode !== "mate" && setMode("mate"
 $("show-all").addEventListener("change", () => result && drawArrows());
 $("auto-next").addEventListener("change", () => !$("auto-next").checked && cancelAutoNext());
 $("retry").addEventListener("click", retry);
+$("analyze").addEventListener("click", () => {
+  if (!analyzeWith || analysis.isActive()) return;
+  cancelAutoNext(); // the player wants to look, so don't move on
+  $("analyze").disabled = true;
+  analysis.start(cg, analyzeWith);
+});
 $("next").addEventListener("click", () => {
   cancelAutoNext();
   if (location.search) history.replaceState(null, "", location.pathname); // leave ?id= behind
