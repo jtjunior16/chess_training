@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-22: Live engine analysis after a move, on request (specs/analysis_spec.md)
+Asked: The user wants to see how the game goes on after a move, right or wrong, but not for every puzzle: an option to turn the engine on. Until now no engine ran while playing.
+Chose (user, after Claude's proposal): An Analyze button after the move is judged, in both modes, running the pinned Stockfish live at depth 18. It shows the best lines after the player's move or from the start, steps through them, and lets the player explore by moving pieces. The spec is written in the dev tab, like the reports spec.
+Why: The stored scores have no continuations, so showing "what happens next" needs a live engine, and it costs 0.4–0.8 s per position. Running it only after the move and only on request keeps the puzzle honest. Verdicts still come only from the stored scores, so live results never change a judgement.
+
 ## 2026-12-22: A Close app button that stops the database and the app
 Asked: The user asked for a "Close app" button that turns off the Docker container, closes the launcher window and shuts down the app.
 Chose (user, after Claude's plan): A button in the tab bar on both pages, with a confirm. `POST /api/shutdown` runs `docker compose stop` (stop, not down: the data volume stays), replies, then exits the process; the launcher's window closes because it waits on that process. Docker Desktop keeps running. The endpoint requires a custom `X-Chess-Training: close` header.
