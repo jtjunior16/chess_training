@@ -187,6 +187,15 @@ game:
   position_choice: random   # PLACEHOLDER (STATUS.md P4, choosing the next position): uniform over the bank
   max_arrows: 3             # arrows for at most this many acceptable moves (decided, move acceptance §8)
 
+live_analysis:
+  # Engine analysis after a move, on request (specs/analysis_spec.md). Uses engine.path.
+  depth: 18          # decided (§8): the stored scores' depth; 0.4-0.8 s with 3 lines (measured 2026-12-22)
+  lines: 3           # PLACEHOLDER (open question "how many lines")
+  max_plies: 10      # PLACEHOLDER (open question "how many moves of each line")
+  max_seconds: 3     # PLACEHOLDER (open question "a time cap"): stops a slow search early
+  threads: 2
+  hash_mb: 64
+
 mate_mode:
   # Checkmate mode (specs/mate_mode_spec.md). Levels 1-5, where 5 means "mate in 5 or more".
   default_levels: [1, 2, 3, 4, 5]   # PLACEHOLDER (open question): all five checked at first

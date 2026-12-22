@@ -25,6 +25,8 @@
         <button id="next" type="button">Next position</button>
         <!-- Retry (the user's request, 2026-12-21): a symbol, not a word. -->
         <button id="retry" class="retry" type="button" title="Retry" aria-label="Retry" disabled>&#x21BB;</button>
+        <!-- Engine analysis (specs/analysis_spec.md §1): shown only once the move is judged. -->
+        <button id="analyze" type="button" hidden>Analyze</button>
         <label id="auto-next-label" class="auto-next" hidden>
           <input type="checkbox" id="auto-next">
           Auto-next <span class="small">(after a solve)</span>
@@ -49,6 +51,7 @@
         <input type="checkbox" id="show-all">
         <span id="show-all-text">Show all acceptable moves</span>
       </label>
+      <div id="analysis" class="analysis" aria-live="polite" hidden></div>
     </section>
   </main>
   <script type="module" src="/static/app.js"></script>
