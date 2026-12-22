@@ -319,3 +319,69 @@ def test_mate_move_bad_input_is_400(client, mate_puzzle, payload):
 def test_mate_move_unknown_puzzle_is_404(client):
     res = client.post("/api/mate/move", json={"puzzle_id": 10**12, "move": "e2e4"})
     assert res.status_code == 404
+
+
+# ---------------------------------------------------------------- close app
+
+
+@pytest.fixture
+def shutdown_calls():
+    """Fake shutdown actions: record calls instead of stopping Docker or exiting."""
+    calls = []
+    app.dependency_overrides[app_module.get_shutdown_actions] = lambda: app_module.ShutdownActions(
+        stop_database=lambda: calls.append("stop") or True,
+        exit_app=lambda: calls.append("exit"),
+    )
+    try:
+        yield calls
+    finally:
+        app.dependency_overrides.pop(app_module.get_shutdown_actions, None)
+
+
+def test_shutdown_without_the_header_does_nothing(shutdown_calls):
+    """Another website can POST to localhost, but can't add the custom header."""
+    res = TestClient(app).post("/api/shutdown")
+    assert res.status_code == 403
+    assert shutdown_calls == []
+
+
+def test_shutdown_with_a_wrong_header_value_does_nothing(shutdown_calls):
+    res = TestClient(app).post("/api/shutdown", headers={"X-Chess-Training": "yes"})
+    assert res.status_code == 403 and shutdown_calls == []
+
+
+def test_shutdown_stops_the_database_then_exits_after_replying(shutdown_calls):
+    res = TestClient(app).post("/api/shutdown", headers={"X-Chess-Training": "close"})
+    assert res.status_code == 200
+    assert res.json() == {"database_stopped": True}
+    assert shutdown_calls == ["stop", "exit"]
+
+
+def test_shutdown_reports_a_database_that_did_not_stop(shutdown_calls):
+    app.dependency_overrides[app_module.get_shutdown_actions] = lambda: app_module.ShutdownActions(
+        stop_database=lambda: False, exit_app=lambda: shutdown_calls.append("exit")
+    )
+    res = TestClient(app).post("/api/shutdown", headers={"X-Chess-Training": "close"})
+    assert res.json() == {"database_stopped": False}
+    assert shutdown_calls == ["exit"]  # the app still exits
+
+
+def test_shutdown_refuses_other_sites_preflight():
+    """A cross-site request with the custom header needs a CORS preflight; the app grants none."""
+    res = TestClient(app).options(
+        "/api/shutdown",
+        headers={
+            "Origin": "https://example.com",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "x-chess-training",
+        },
+    )
+    assert "access-control-allow-origin" not in res.headers
+
+
+@pytest.mark.parametrize("path", ["/", "/reports"])
+def test_both_pages_have_the_close_app_button(path):
+    html = TestClient(app).get(path).text
+    nav = html[html.index('<nav class="tabs"') : html.index("</nav>")]
+    assert 'id="close-app"' in nav
+    assert '<script type="module" src="/static/close_app.js"></script>' in html

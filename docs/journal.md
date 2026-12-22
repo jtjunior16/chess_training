@@ -1,6 +1,12 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-22 (close app button)
+- Added a "Close app" button at the right of the tab bar on both pages. After a confirm, the page calls `POST /api/shutdown`; the app runs `docker compose stop` (the data volume stays), replies, then exits. The launcher waits on the app's process, so its window closes by itself. The page then says the app is closed, since a page can't close a tab it didn't open.
+- Checked for real: the app started the way the launcher starts it, the button clicked in headless Edge, the launcher's process exited with 0, the app stopped answering and the container showed "Exited (0)". Screenshots at desktop and phone widths.
+- The database container was found stopped twice today with Docker Desktop still running. The test suite then hangs instead of failing, because connecting to Postgres waits rather than being refused. Starting it (`docker compose up -d --wait`) fixed both times; the shortcut does that on every start.
+- The user's Retry problem was Chrome (the default browser, opened by the shortcut) holding the old script from before the no-cache fix; a fresh browser worked. One Ctrl+F5 or clearing Chrome's cached files fixes it once.
+
 ## 2026-12-21 (no stale page files)
 - The user's Retry button never turned on, even after a refresh. The running app served the new script; the browser had kept its stored copy of the old `app.js`. The app sent no `Cache-Control`, so Edge guessed how long the copy stayed good (a share of the time since it last changed), and a plain refresh revalidates only the page itself. The new page's button starts disabled and the old script never enables it.
 - Fix: every response outside `/api/` carries `Cache-Control: no-cache`, so the browser asks each time and gets a 304 when nothing changed.
