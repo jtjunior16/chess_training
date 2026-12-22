@@ -103,6 +103,20 @@ def client(conn, bank):
         app.dependency_overrides.clear()
 
 
+@pytest.mark.parametrize("path", ["/", "/reports", "/static/app.js", "/static/app.css"])
+def test_pages_and_their_files_must_be_revalidated(path):
+    """A plain refresh after an update must not reuse the browser's stored old script."""
+    res = TestClient(app).get(path)
+    assert res.status_code == 200
+    assert res.headers["cache-control"] == "no-cache"
+
+
+def test_unchanged_static_file_revalidates_cheaply():
+    client = TestClient(app)
+    etag = client.get("/static/app.js").headers["etag"]
+    assert client.get("/static/app.js", headers={"If-None-Match": etag}).status_code == 304
+
+
 def test_index_serves_the_board_page():
     res = TestClient(app).get("/")
     assert res.status_code == 200
