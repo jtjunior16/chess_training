@@ -1,6 +1,10 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-23 (colour code: Threats)
+- Added the Threats view: attacked pieces only, red for the player's and orange for the opponent's; attackers as solid dots on the top edge and defenders as hollow rings on the bottom, in piece colours, weakest first. Batteries count: from the square outwards, a piece attacking along the line counts, and so do the line pieces of its side lined up behind it.
+- Checked against a python-chess reference that peels attackers off the board until no new one appears (an exchange in miniature): 16,676 (piece, side) counts on 404 positions, four hand-made batteries included, 0 mismatches. Bank position 137 shows a pawn-and-queen battery on h5 and a hanging pawn on e4.
+
 ## 2026-12-23 (colour code: Weakest)
 - Added a Weakest style to the colour code: a square shows its least valuable attacker's colour (pawn, knight, bishop, rook, queen, king last). In Both, the opponent's rings follow the style. Checked in headless Edge on a square covered by a pawn and a bigger piece.
 

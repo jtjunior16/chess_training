@@ -400,7 +400,8 @@ function showColourCodeSettings() {
   $("cc-on").checked = cc.on;
   $("cc-style").value = cc.style;
   $("cc-show").value = cc.show;
-  $("cc-style").disabled = $("cc-show").disabled = !cc.on;
+  $("cc-style").disabled = !cc.on;
+  $("cc-show").disabled = !cc.on || cc.style === "threats"; // Threats shows both sides (§7)
 }
 showColourCodeSettings();
 for (const [id, field] of [["cc-on", "on"], ["cc-style", "style"], ["cc-show", "show"]]) {

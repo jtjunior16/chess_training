@@ -401,6 +401,6 @@ def test_colour_code_controls_sit_under_the_board(client):
     html = client.get("/").text
     board_col = html[html.index('class="board-col"') : html.index('class="side"')]
     assert 'id="cc-on"' in board_col
-    for value in ("dots", "strongest", "weakest", "split", "mine", "theirs", "both"):
+    for value in ("dots", "strongest", "weakest", "split", "threats", "mine", "theirs", "both"):
         assert f'<option value="{value}">' in board_col
     assert client.get("/static/colour_code.js").status_code == 200
