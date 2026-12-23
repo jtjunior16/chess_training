@@ -18,6 +18,13 @@ export const COLOURS = {
 // PLACEHOLDER (open question "what strongest means"): the most valuable piece first; the king
 // last, since it can't safely capture a defended piece. Also the order of dots and slices.
 export const STRENGTH = ["queen", "rook", "bishop", "knight", "pawn", "king"];
+// "Weakest" (the user's decision, 2026-12-23): the least valuable piece first, so a square a pawn
+// covers shows yellow even if the queen covers it too. The king stays last for the same reason.
+export const WEAKEST = ["pawn", "knight", "bishop", "rook", "queen", "king"];
+
+// The one attacker a tinted square or a ring shows: strongest, or weakest in the Weakest style.
+const pick = (roles, style) =>
+  style === "weakest" ? [...roles].sort((a, b) => WEAKEST.indexOf(a) - WEAKEST.indexOf(b))[0] : roles[0];
 
 // Each piece type's dot keeps one place in the square, so position tells pieces apart too.
 const DOT_SLOT = { queen: [0, 0], rook: [1, 0], bishop: [2, 0], knight: [0, 1], pawn: [1, 1], king: [2, 1] };
@@ -110,8 +117,8 @@ function wedge(x, y, a0, a1) {
 }
 
 function drawSquare(g, x, y, roles, style) {
-  if (style === "strongest") {
-    g.append(svgEl("rect", { x, y, width: 1, height: 1, fill: COLOURS[roles[0]], "fill-opacity": 0.6 }));
+  if (style === "strongest" || style === "weakest") {
+    g.append(svgEl("rect", { x, y, width: 1, height: 1, fill: COLOURS[pick(roles, style)], "fill-opacity": 0.6 }));
   } else if (style === "split") {
     const n = roles.length;
     const step = 360 / n;
@@ -136,8 +143,9 @@ function drawSquare(g, x, y, roles, style) {
   }
 }
 
-function drawRing(g, x, y, roles) {
-  // §5 "Both": the opponent's attacks as a thin ring in its strongest attacker's colour.
+function drawRing(g, x, y, roles, style) {
+  // §5 "Both": the opponent's attacks as a thin ring in its strongest attacker's colour, or its
+  // weakest in the Weakest style.
   g.append(
     svgEl("rect", {
       x: x + 0.06,
@@ -145,7 +153,7 @@ function drawRing(g, x, y, roles) {
       width: 0.88,
       height: 0.88,
       fill: "none",
-      stroke: COLOURS[roles[0]],
+      stroke: COLOURS[pick(roles, style)],
       "stroke-width": 0.06,
       "stroke-opacity": 0.95,
     }),
@@ -196,7 +204,7 @@ function redraw(force = false) {
     drawSquare(settings.style === "dots" ? dots : fills, ...viewXY(sq, mine), roles, settings.style);
   }
   if (settings.show === "both") {
-    for (const [sq, roles] of Object.entries(attacks(pieces, theirs))) drawRing(fills, ...viewXY(sq, mine), roles);
+    for (const [sq, roles] of Object.entries(attacks(pieces, theirs))) drawRing(fills, ...viewXY(sq, mine), roles, settings.style);
   }
   under.append(fills);
   over.append(dots);
