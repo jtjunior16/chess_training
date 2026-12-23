@@ -1,6 +1,6 @@
 # Feature spec: Colour code (attacked squares on the board)
 
-**Last revised:** 2026-12-23T13:53-08:00
+**Last revised:** 2026-12-23T14:01-08:00
 
 **Status: in progress** (everything under Decided is built; the open questions run on their placeholders; written in the dev tab from the user's decisions of 2026-12-23)
 
@@ -33,15 +33,16 @@ A **Colour code** checkbox applies to whatever is on the board: Find a good move
 
 The exact shades are tuned so that each pair stays distinct for colour-blind players. Red and green are the riskiest pair, so they must also differ in brightness.
 
-### 4. Three styles for squares with several attackers, switchable at any time
+### 4. Four styles for squares with several attackers, switchable at any time
 - **Dots:** each attacking piece adds a small dot in its colour inside the square. Two attackers make two dots.
 - **Strongest:** the square is tinted in the colour of its strongest attacker only (open question "strongest").
+- **Weakest** (added by the user, 2026-12-23): the square is tinted in the colour of its least valuable attacker: pawn, knight, bishop, rook, queen, then the king last. In some positions a pawn covering a square matters more than the queen covering it.
 - **Split:** the square is divided evenly among its attackers' colours. Two attackers split it into two halves, corner to corner. Three attackers make three equal slices, and so on.
 
 ### 5. Whose attacks: mine, the opponent's, or both
 - **Mine:** the side the player is solving for, even after the opponent replies.
 - **Opponent's:** the other side, drawn in the chosen style.
-- **Both:** the player's attacks in the chosen style. The opponent's attacks show as a thin ring around the square's edge, in the colour of the opponent's strongest attacker there. A square with both fill and ring is contested. The user expects Both may be too busy; it is built so it can be judged on the board.
+- **Both:** the player's attacks in the chosen style. The opponent's attacks show as a thin ring around the square's edge, in the colour of the opponent's strongest attacker there (its weakest when the style is Weakest). A square with both fill and ring is contested. The user expects Both may be too busy; it is built so it can be judged on the board.
 
 ### 6. Display
 - The colours sit under the pieces, so pieces stay fully visible.

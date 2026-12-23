@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-23: Colour code gets a Weakest style
+Asked: The user wants to choose whether the weakest or the strongest attacker's colour shows on a square, because in some positions a pawn covering a square matters more than the queen covering it.
+Chose (user, after Claude's recommendation): A fourth option, Weakest, in the existing style picker, rather than a separate toggle that would only apply to Strongest. Order: pawn, knight, bishop, rook, queen, with the king last. In Both, the opponent's rings follow the style.
+Why: One control stays one control, and the choice only matters for single-colour squares. A square covered by a pawn is unsafe for any piece, which is what the Weakest view shows at a glance.
+
 ## 2026-12-23: Colour code shades and dot placement
 Asked: The user named the piece colours (queen red, rook purple, bishop blue, knight green, pawn yellow); the spec asks for shades that stay distinct for colour-blind players. Where do dots go so pieces don't hide them?
 Chose (Claude, flagged in the PR): The named hues, with lightness and chroma found by a scripted search so every pair passes the dataviz checker (queen #961d00, rook #6813a3, bishop #66a3e5, knight #71c17b, pawn #f7e862; king #b6671c, the placeholder orange). Dots go over the pieces at the squares' top and bottom edges, each piece type in a fixed place; fills and rings stay under the pieces.

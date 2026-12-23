@@ -1,6 +1,9 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-23 (colour code: Weakest)
+- Added a Weakest style to the colour code: a square shows its least valuable attacker's colour (pawn, knight, bishop, rook, queen, king last). In Both, the opponent's rings follow the style. Checked in headless Edge on a square covered by a pawn and a bigger piece.
+
 ## 2026-12-23 (colour code)
 - Built the colour code switch (specs/colour_code_spec.md): `static/colour_code.js` reads the pieces from chessground, works out each side's attacked squares (pawn captures, knight and king squares, line pieces up to and including the first piece hit), and draws them in an SVG layer between the board and the pieces. Three styles (dots, strongest, split) and three sides (mine, opponent's, both with the opponent as rings); remembered in the browser.
 - Checked the attack logic in headless Edge against python-chess `board.attacks` on 401 bank positions, both sides: 0 mismatches. CI can't test the JavaScript (no browser there), so this check ran locally.
