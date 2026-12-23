@@ -1,6 +1,11 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-23 (hide the mate-in number)
+- Added a "Show the mate-in number" checkbox under the levels in checkmate mode. Off, the prompt says "find the checkmate", a correct move says "Keep going." instead of "Mate in N more", and once the puzzle ends the prompt and result say "It was a mate in N". Each text is rendered with and without N, and a class on the page body picks one, so ticking the box mid-puzzle switches at once. Remembered in the browser (localStorage), on by default.
+- Checked in headless Edge: the box on and off, a correct first move in a mate in 3 (the solution read from the database), switching mid-puzzle, a wrong move revealing N, and the setting surviving a reload.
+- If only one level is ticked, the number can still be inferred; the toggle hides the label only.
+
 ## 2026-12-23 (rules v1.9 sync)
 - Synced the project-format-toolkit rules from v1.7 to v1.9: repo visibility (recorded as public) and cross-project lessons. Copied `scripts/check_pr_body.py`; by hand, added its CI step after the STATUS.md step, the Lessons section to the PR template, the `skip-lessons` label, and the two `~/.claude/lessons/**` permissions in `.claude/settings.json`.
 - The lessons index already holds the seven lessons from this project's last two sessions (PowerShell stderr, IPv6 localhost, no-cache, the shutdown header, the launcher pattern, Playwright with Edge, a stopped Postgres container hanging), and the plugin hook showed it at this session's start.

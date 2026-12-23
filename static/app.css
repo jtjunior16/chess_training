@@ -39,6 +39,23 @@ main {
   opacity: 0.4;
   cursor: default;
 }
+/* "Show the mate-in number" off: hide N while solving; the alternative text shows instead. */
+.hide-mate-n .mate-n,
+.mate-alt {
+  display: none;
+}
+.hide-mate-n .mate-alt {
+  display: inline;
+}
+.show-mate-n {
+  display: block;
+  margin: -0.25rem 0 1rem;
+  cursor: pointer;
+  user-select: none;
+}
+.show-mate-n[hidden] {
+  display: none;
+}
 .auto-next {
   cursor: pointer;
   user-select: none;
