@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-23: Colour code: a switch for every mode that colours attacked squares (specs/colour_code_spec.md)
+Asked: The user asked for a "colour code mode" that colours the squares the player's pieces attack, one colour per piece type, stopping at the first piece hit (line of sight). Claude asked how to show squares hit by several pieces, and whether this is a third mode or a switch.
+Chose (user): A switch that works in every mode (option A), with three styles the player can switch between: dots per attacker, the strongest attacker's colour, and an even split of the square among the attackers' colours. Also a choice of whose attacks: mine, the opponent's or both. Claude proposed showing the opponent as rings in Both, and the user agreed to try it. The spec is written in the dev tab.
+Why: Colouring is a way of looking at the board, so a switch serves every mode, Analyze included, without a new task to design. Each style answers a different question: dots and split show every attacker, and strongest is the calmest to read. Both may be too busy; it is built so the user can judge it on the board.
+
 ## 2026-12-23: Checkmate mode can hide the mate-in number while solving
 Asked: The user wants to solve mate puzzles without knowing how many moves the mate takes, as an option, while keeping the level checkboxes (Mate in 1 to 5+).
 Chose (user, after Claude's plan): A "Show the mate-in number" checkbox, on by default and remembered in the browser. Off, every text that gives N away is replaced while solving; N is revealed once the puzzle ends (solved or failed).
