@@ -1,6 +1,12 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-23 (colour code)
+- Built the colour code switch (specs/colour_code_spec.md): `static/colour_code.js` reads the pieces from chessground, works out each side's attacked squares (pawn captures, knight and king squares, line pieces up to and including the first piece hit), and draws them in an SVG layer between the board and the pieces. Three styles (dots, strongest, split) and three sides (mine, opponent's, both with the opponent as rings); remembered in the browser.
+- Checked the attack logic in headless Edge against python-chess `board.attacks` on 401 bank positions, both sides: 0 mismatches. CI can't test the JavaScript (no browser there), so this check ran locally.
+- The user's colours (red, purple, blue, green, yellow, plus orange for the king) failed the dataviz checker when every pair must stay apart: blue vs purple and red vs green for colour-blind vision, orange vs yellow for everyone. Four hand-tuned sets failed; a scripted search over OKLCH lightness and chroma, keeping the hues, passed every pair in one run. The passing shades differ in brightness, so dots get a dark outline and a fixed place per piece type.
+- Dots under the pieces hid behind piece bases, so dots are drawn over the pieces at the square edges; fills and rings stay under. Docker Desktop wasn't running at the start (database connections timed out rather than failing); started it like the launcher does.
+
 ## 2026-12-23 (hide the mate-in number)
 - Added a "Show the mate-in number" checkbox under the levels in checkmate mode. Off, the prompt says "find the checkmate", a correct move says "Keep going." instead of "Mate in N more", and once the puzzle ends the prompt and result say "It was a mate in N". Each text is rendered with and without N, and a class on the page body picks one, so ticking the box mid-puzzle switches at once. Remembered in the browser (localStorage), on by default.
 - Checked in headless Edge: the box on and off, a correct first move in a mate in 3 (the solution read from the database), switching mid-puzzle, a wrong move revealing N, and the setting surviving a reload.

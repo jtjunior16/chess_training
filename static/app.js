@@ -5,6 +5,7 @@
 //   the defender's reply; the solution only reaches the page when the puzzle ends.
 import { Chessground } from "https://cdn.jsdelivr.net/npm/chessground@9.2.1/dist/chessground.js";
 import * as analysis from "./analysis.js";
+import * as colourCode from "./colour_code.js";
 
 const $ = (id) => document.getElementById(id);
 const BRUSHES = ["green", "blue", "yellow"]; // arrows for acceptable moves #1, #2, #3
@@ -150,7 +151,10 @@ function showPosition() {
     drawable: { autoShapes: [] },
   };
   if (cg) cg.set(config);
-  else cg = Chessground($("board"), config);
+  else {
+    cg = Chessground($("board"), config);
+    colourCode.attach(cg, $("board"));
+  }
 }
 
 function onMove(orig, dest) {
@@ -253,7 +257,10 @@ function setBoard(fen, turn, dests, lastMove) {
     drawable: { autoShapes: [] },
   };
   if (cg) cg.set(config);
-  else cg = Chessground($("board"), config);
+  else {
+    cg = Chessground($("board"), config);
+    colourCode.attach(cg, $("board"));
+  }
 }
 
 async function loadMate() {
@@ -387,6 +394,21 @@ $("show-mate-n").addEventListener("change", () => {
   localStorage.setItem(SHOW_N_KEY, String($("show-mate-n").checked));
   applyShowMateNumber();
 });
+// Colour code controls (specs/colour_code_spec.md); the settings live in colour_code.js.
+function showColourCodeSettings() {
+  const cc = colourCode.getSettings();
+  $("cc-on").checked = cc.on;
+  $("cc-style").value = cc.style;
+  $("cc-show").value = cc.show;
+  $("cc-style").disabled = $("cc-show").disabled = !cc.on;
+}
+showColourCodeSettings();
+for (const [id, field] of [["cc-on", "on"], ["cc-style", "style"], ["cc-show", "show"]]) {
+  $(id).addEventListener("change", () => {
+    colourCode.setSettings({ [field]: id === "cc-on" ? $(id).checked : $(id).value });
+    showColourCodeSettings();
+  });
+}
 $("retry").addEventListener("click", retry);
 $("analyze").addEventListener("click", () => {
   if (!analyzeWith || analysis.isActive()) return;

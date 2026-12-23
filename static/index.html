@@ -31,6 +31,20 @@
           <input type="checkbox" id="auto-next">
           Auto-next <span class="small">(after a solve)</span>
         </label>
+        <!-- Colour code (specs/colour_code_spec.md): attacked squares, one colour per piece type. -->
+        <span class="colour-code">
+          <label><input type="checkbox" id="cc-on"> Colour code</label>
+          <select id="cc-style" aria-label="Colour code style" title="How a square hit by several pieces is shown">
+            <option value="dots">Dots</option>
+            <option value="strongest">Strongest</option>
+            <option value="split">Split</option>
+          </select>
+          <select id="cc-show" aria-label="Whose attacks" title="Whose attacks to colour">
+            <option value="mine">Mine</option>
+            <option value="theirs">Opponent's</option>
+            <option value="both">Both</option>
+          </select>
+        </span>
       </div>
     </section>
     <section class="side">
