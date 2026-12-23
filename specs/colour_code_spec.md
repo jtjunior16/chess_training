@@ -1,6 +1,6 @@
 # Feature spec: Colour code (attacked squares on the board)
 
-**Last revised:** 2026-12-23T14:01-08:00
+**Last revised:** 2026-12-23T14:17-08:00
 
 **Status: in progress** (everything under Decided is built; the open questions run on their placeholders; written in the dev tab from the user's decisions of 2026-12-23)
 
@@ -48,6 +48,16 @@ The exact shades are tuned so that each pair stays distinct for colour-blind pla
 - The colours sit under the pieces, so pieces stay fully visible.
 - They redraw after every change on the board: a move, the opponent's reply, Retry, Next, stepping a line, exploring.
 
+### 7. Threats view (added by the user, 2026-12-23)
+A fifth option in the style picker, for exchange maths: is a piece overloaded or hanging?
+- Only squares **with a piece on them** that is attacked are coloured:
+  - **red:** the player's piece, attacked by the opponent;
+  - **orange:** an opponent piece the player attacks.
+- **Attackers:** one dot each along the square's top edge, in the attacking piece's colour from §3, weakest first.
+- **Defenders:** pieces of the same side as the attacked piece that cover its square. One ring each along the bottom edge, also in piece colours.
+- **Batteries count**, for attackers and defenders (the user's decision). From the square outwards along each line, a piece that attacks along that line counts, and so does every line piece of the same side lined up behind it: queen behind bishop, rook behind rook, a bishop behind a pawn. This differs from §2, where line of sight stops at the first piece; the other styles keep §2.
+- Threats always shows both sides, so "Whose attacks" (§5) doesn't apply while it is chosen.
+
 ## Open questions (with placeholders)
 
 | Question | Placeholder |
@@ -58,3 +68,5 @@ The exact shades are tuned so that each pair stays distinct for colour-blind pla
 | Where the controls go | In the bar under the board, next to Auto-next |
 | Puzzles played with colours on | Not marked differently. This matters once attempts are recorded (scoring step 6 part 2): they may need a flag, or may not count. |
 | Opacity and dot size | Chosen so the board's own light and dark squares stay readable |
+| Threats: the exact red and orange | Red #d62828 and orange #f6a33b, differing in lightness; the piece on the square (yours or theirs) is the first cue |
+| Threats: pinned attackers and the king as a defender | Both count. Pinned pieces still "attack" (§2), and the king counts though it can only recapture on an unguarded square |

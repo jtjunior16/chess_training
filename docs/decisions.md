@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-23: A Threats view in the colour code, counting batteries
+Asked: The user asked for a "threat mode" that colours only occupied squares, red if the player's piece is threatened and orange if the player attacks an opponent piece, with dots counting the attackers, to do the exchange maths at a glance. Claude pointed out that the maths needs defenders too; the user agreed and asked that batteries count (queen and bishop in line, rook and rook).
+Chose (user, after Claude's plan): A fifth style, Threats. Attackers are dots on the top edge and defenders rings on the bottom, both in piece colours, so value shows as well as count. Batteries count in this view only; the other styles keep plain line of sight.
+Why: "Attacked three times" means nothing without the defenders, and a pawn attacking a queen matters whatever the count, so piece colours on the dots carry the value. Batteries decide real exchanges (the piece behind joins after the front one trades), so leaving them out would make the counts wrong exactly where they matter.
+
 ## 2026-12-23: Colour code gets a Weakest style
 Asked: The user wants to choose whether the weakest or the strongest attacker's colour shows on a square, because in some positions a pawn covering a square matters more than the queen covering it.
 Chose (user, after Claude's recommendation): A fourth option, Weakest, in the existing style picker, rather than a separate toggle that would only apply to Strongest. Order: pawn, knight, bishop, rook, queen, with the king last. In Both, the opponent's rings follow the style.

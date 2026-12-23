@@ -72,6 +72,61 @@ export function attacks(pieces, color) {
   return out;
 }
 
+// §7 Threats: everything of `color` that attacks the square `target`, counting batteries. From
+// the target outwards along each line, a piece of `color` that attacks along that line counts, and
+// so does each line piece of `color` lined up behind it (queen behind bishop, rook behind rook,
+// bishop behind a pawn). Knights count from their jump squares. Weakest first (exchange order).
+export function threats(pieces, target, color) {
+  const f0 = FILES.indexOf(target[0]);
+  const r0 = Number(target[1]) - 1;
+  const roles = [];
+  for (const [df, dr] of KNIGHT) {
+    const p = pieces.get(onBoard(f0 + df, r0 + dr) ? key(f0 + df, r0 + dr) : "");
+    if (p && p.color === color && p.role === "knight") roles.push("knight");
+  }
+  const pawnDr = color === "white" ? -1 : 1; // a pawn attacks the target from one rank behind it
+  for (const [df, dr] of KING) {
+    const diag = df !== 0 && dr !== 0;
+    for (let i = 1; onBoard(f0 + df * i, r0 + dr * i); i++) {
+      const p = pieces.get(key(f0 + df * i, r0 + dr * i));
+      if (!p) continue;
+      if (p.color !== color) break;
+      const slides = diag ? p.role === "bishop" || p.role === "queen" : p.role === "rook" || p.role === "queen";
+      const close = i === 1 && (p.role === "king" || (p.role === "pawn" && diag && dr === pawnDr));
+      if (!slides && !close) break;
+      roles.push(p.role);
+    }
+  }
+  return roles.sort((a, b) => WEAKEST.indexOf(a) - WEAKEST.indexOf(b));
+}
+
+// The Threats view's two tints (§7). The piece on the square is the first cue (yours or theirs);
+// the colours differ in lightness as a second one.
+export const THREAT = { mine: "#d62828", theirs: "#f6a33b" };
+
+function drawThreat(under, over, x, y, attackers, defenders, isMine) {
+  under.append(svgEl("rect", { x, y, width: 1, height: 1, fill: isMine ? THREAT.mine : THREAT.theirs, "fill-opacity": 0.6 }));
+  // Attackers: solid dots along the top edge. Defenders: hollow rings along the bottom edge.
+  const row = (roles, cy, solid) => {
+    const step = Math.min(0.16, 0.9 / roles.length);
+    const start = x + 0.5 - (step * (roles.length - 1)) / 2;
+    roles.forEach((role, i) => {
+      over.append(
+        svgEl("circle", {
+          cx: start + i * step,
+          cy: y + cy,
+          r: 0.07,
+          fill: solid ? COLOURS[role] : "#f5f5f5",
+          stroke: solid ? "#1b1b1b" : COLOURS[role],
+          "stroke-width": solid ? 0.022 : 0.045,
+        }),
+      );
+    });
+  };
+  row(attackers, 0.12, true);
+  row(defenders, 0.88, false);
+}
+
 // ---------------------------------------------------------------- settings (remembered, §6)
 
 const STORE = "chess_training.colourCode";
@@ -199,6 +254,18 @@ function redraw(force = false) {
   if (!settings.on) return;
   const fills = svgEl("g", {});
   const dots = svgEl("g", {});
+  if (settings.style === "threats") {
+    // §7: only squares with a piece that is attacked; both sides at once, so "show" is ignored.
+    for (const [sq, p] of pieces) {
+      const enemy = p.color === "white" ? "black" : "white";
+      const attackers = threats(pieces, sq, enemy);
+      if (!attackers.length) continue;
+      drawThreat(fills, dots, ...viewXY(sq, mine), attackers, threats(pieces, sq, p.color), p.color === mine);
+    }
+    under.append(fills);
+    over.append(dots);
+    return;
+  }
   const primary = settings.show === "theirs" ? theirs : mine;
   for (const [sq, roles] of Object.entries(attacks(pieces, primary))) {
     drawSquare(settings.style === "dots" ? dots : fills, ...viewXY(sq, mine), roles, settings.style);
