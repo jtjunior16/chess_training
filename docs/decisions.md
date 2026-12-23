@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-23: Sync to universal-rules v1.9 (cross-project lessons)
+Asked: The user built a cross-project lessons system into the project-format-toolkit plugin (v1.9), so discoveries in one project reach the next, and ran sync-rules here.
+Chose (user): Take v1.9 in full: every PR body gets a `## Lessons for other projects` section, checked by CI (`skip-lessons` label to skip); accepted lessons go to `~/.claude/lessons/`, which this project's settings now let Claude write without a prompt (the user approved the two permissions). CLAUDE.md records `Repo visibility: public`, read from GitHub.
+Why: Capture sits at the PR step, where this project's work actually ends, rather than in /save-state, which is rarely used now. The CI check makes sure the question is asked on every PR; the five tests in universal-rules §4 decide what counts.
+
 ## 2026-12-22: Analysis scores read from the player's side
 Asked: The live analysis needs a sign convention for its scores (analysis_spec open question "which way scores read").
 Chose (Claude, placeholder, flagged in the PR): The player's view, as in the rest of the page: + is good for the side the player moved for, labelled "scores from your view". One function (`live_engine.score_for`) sets it.

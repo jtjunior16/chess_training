@@ -1,6 +1,10 @@
 # Journal
 _Newest first. Short entries as work happens: what was done, what was learned, what surprised us._
 
+## 2026-12-23 (rules v1.9 sync)
+- Synced the project-format-toolkit rules from v1.7 to v1.9: repo visibility (recorded as public) and cross-project lessons. Copied `scripts/check_pr_body.py`; by hand, added its CI step after the STATUS.md step, the Lessons section to the PR template, the `skip-lessons` label, and the two `~/.claude/lessons/**` permissions in `.claude/settings.json`.
+- The lessons index already holds the seven lessons from this project's last two sessions (PowerShell stderr, IPv6 localhost, no-cache, the shutdown header, the launcher pattern, Playwright with Edge, a stopped Postgres container hanging), and the plugin hook showed it at this session's start.
+
 ## 2026-12-22 (engine analysis)
 - Built the Analyze button (specs/analysis_spec.md): Stockfish runs live in the app, only after the move is judged and only on request. One engine process starts on the first request; a lock runs one analysis at a time. Depth 18 with 3 lines took 0.4-0.8 s in four test positions (1-4 threads made little difference; 2 kept).
 - Checked in headless Edge in both modes: the button is hidden before the move, a wrong mate move gets three lines from the player's view, stepping highlights the move and shows the position, Start position analyses the puzzle's first position (the stored mate was found), exploring a move re-analyses, Back returns, and Retry ends it. Screenshots at desktop and phone widths.

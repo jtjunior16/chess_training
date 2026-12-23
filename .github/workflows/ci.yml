@@ -1,12 +1,12 @@
 # CI: runs on every push to main and every PR, on a fresh machine (universal-rules §6).
-# Gates: PR title and STATUS.md updated (PRs only) → secret scan (gitleaks) → lint (ruff) → tests (pytest).
+# Gates: PR title, STATUS.md updated and Lessons section (PRs only) → secret scan (gitleaks) → lint (ruff) → tests (pytest).
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, edited, synchronize, reopened, labeled, unlabeled]  # `edited`: title changed; `labeled`: skip-status added
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]  # `edited`: title changed; `labeled`: skip-status or skip-lessons added
 
 jobs:
   checks:
@@ -46,6 +46,14 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           git diff --name-only "$BASE...HEAD" | grep -qx STATUS.md || { echo "::error::This PR doesn't update STATUS.md. Update it on the branch, written as it will read after the merge (universal-rules §4), or add the skip-status label."; exit 1; }
+
+      - name: PR body has a Lessons for other projects section (universal-rules §3; the skip-lessons label skips this)
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'skip-lessons')
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/pr-body"
+          uv run --no-project python scripts/check_pr_body.py "$RUNNER_TEMP/pr-body"
 
       - name: Install project
         run: uv sync --locked
