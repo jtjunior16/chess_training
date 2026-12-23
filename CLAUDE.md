@@ -9,6 +9,7 @@ A chess training game: the player finds a good move in a position and is judged 
 - Deploy: none
 - Data storage: PostgreSQL 16 via Docker Compose + Alembic migrations (default)
 - PR template: C Data
+- Repo visibility: public
 - GitHub Issues: off (default)
 - Feature specs live in `specs/` (one file per feature, written in the design chat). Each starts with `Status: draft | ready | in progress | done`. Build only what's under **Decided**. Never settle a spec's **Open questions** while coding: use the placeholder, make it configurable, and flag it. Update the status line as work progresses, and add a row to `specs/spec_log.md` whenever a spec is added, updated, changes status, or is built (merged).
 - **Spec revision timestamps.** Every spec has a `**Last revised:** YYYY-MM-DDTHH:MM±HH:MM` line right under its title, above the status line. It uses ISO 8601 local time with the UTC offset, e.g. `2026-11-09T09:22-08:00`.

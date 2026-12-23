@@ -35,7 +35,9 @@
       "Bash(uv add:*)",
       "Bash(uv run:*)",
       "Bash(docker compose:*)",
-      "Bash(git init:*)"
+      "Bash(git init:*)",
+      "Edit(~/.claude/lessons/**)",
+      "Write(~/.claude/lessons/**)"
     ],
     "deny": [
       "Read(./.env)",

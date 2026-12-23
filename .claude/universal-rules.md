@@ -1,4 +1,4 @@
-<!-- universal-rules v1.7 · 2026-12-04 · source: project-format-toolkit plugin, skills/project-starter/templates/universal-rules.md -->
+<!-- universal-rules v1.9 · 2026-12-22 · source: project-format-toolkit plugin, skills/project-starter/templates/universal-rules.md -->
 # Universal rules
 
 These rules apply to every project. Each one is tagged with a tier and how it is enforced.
@@ -26,6 +26,7 @@ These rules apply to every project. Each one is tagged with a tier and how it is
 
 ## 2. Branching
 - **Every change happens on a branch, and reaches main only through a PR** (§3). Never commit or push directly to main. The only exception is the very first scaffold commit in an empty repo. `[Rule · Gate: Claude hook + pre-commit no-commit-to-branch + GitHub branch protection where the plan allows it]`
+- **Repo visibility: public | private (default: private).** Recorded in CLAUDE.md under "Project specifics". A private repo on GitHub's free plan can't use branch protection, so its main is guarded by the Claude hook and the `no-commit-to-branch` git hook only. Those block Claude and anyone with the hooks installed, but not a push from a clone without them. `[Project specific]`
 - **Announce the plan before starting a change:** the branch name, the files to touch, and what will change in each. Wait for the user's OK, then create the branch from an up-to-date main (`git switch main && git pull --ff-only && git switch -c <branch>`). `[Rule · Judgment]`
 - **One branch per logical change.** Branches are cheap, so make another one rather than mixing unrelated work. `[Rule · Judgment]`
 - **Branch names:** `type/short-kebab-description`, using the commit types (e.g. `feat/login-page`). `[Rule · Gate: Claude hook]`
@@ -42,6 +43,7 @@ These rules apply to every project. Each one is tagged with a tier and how it is
 - **Every PR description starts with `## What` and `## Why`.** A reader should only need to read further for detail. `[Rule · Judgment]`
 - **Every PR updates `STATUS.md`** (and the journal) on its branch before `gh pr create`, so main's STATUS is current after every merge (§4). `[Rule · Both: CI fails a PR that doesn't touch STATUS.md unless it has the skip-status label; pr-reviewer checks the content]`
 - **PR template:** B Standard (What · Why · How tested · Risks & rollback). Data projects use C Data (What · Why · Data impact · Validation · Rollback). `[Default · Judgment, reviewed by pr-reviewer]`
+- **Every PR body ends with `## Lessons for other projects`**, holding `None` or the lessons (§4 says how to choose them). Both templates include it. `[Rule · Both: CI checks the section; Claude judges the content]`
 - **GitHub Issues and issue templates are off.** Enable them per project. If issues are on, reference them in commits. `[Project specific]`
 
 ## 4. Project logs
@@ -49,6 +51,17 @@ These rules apply to every project. Each one is tagged with a tier and how it is
 - **`docs/journal.md`:** append (newest first) as work happens. `[Rule · Judgment]`
 - **`STATUS.md`:** a snapshot of current state, unfinished work, next steps and open questions. CLAUDE.md imports it. **Overwrite it in every PR, before opening the PR,** written as it will read once the PR merges ("v1.4 shipped (#12)", not "awaiting CI"). At shutdown, `/save-state` rewrites it only if something changed since the last PR. `[Rule · Both: CI check on PRs + /save-state + SessionStart warning when commits were made after the last save or the save is more than 7 days old]`
 - **`STATUS.md` and the logs travel with the work:** commit them on the current branch so they land with its PR. A separate `docs/save-state-<date>` PR is only for STATUS changes with no branch in progress (new next steps or open questions after the last merge). Never open one when nothing changed. `[Rule · Judgment]`
+- **Cross-project lessons live in `~/.claude/lessons/`,** on the user's machine, outside every repo. One Markdown file per topic (`windows.md`, `local-web-apps.md`, `testing.md` …), plus `INDEX.md` with one line per lesson: `- <topic>.md: <short hook>`. Each entry is a `### <title>` heading, a line `<YYYY-MM-DD> · <source project>`, then "When X, do Y, because Z." A plugin SessionStart hook prints the index into every session (first 60 lines; it warns past that). Read a topic file only when the task touches it. `[Rule · Judgment]`
+- **Capture lessons at the PR step.** Before `gh pr create`, check the journal entry you just wrote for lessons that pass all five tests below. Put each one in the PR's Lessons section (or `None`), add it to its topic file and its INDEX line, and show it to the user in the summary. No need to ask first. `[Rule · Both: CI checks the PR section; Claude judges the content]`
+- **The five tests.** A lesson must pass all five:
+  1. **It cost something.** It took more than one attempt, or a bug reached the user.
+  2. **It's general.** It's about a tool, platform or pattern, not this project's own facts (those stay in the repo).
+  3. **A fresh Claude would get it wrong.** General knowledge doesn't already cover it.
+  4. **It stays true.** It isn't a one-time glitch. Note the version if it depends on one.
+  5. **It's actionable.** "When X, do Y, because Z."
+  `[Rule · Judgment]`
+- **Prune wrong lessons at once.** A lesson found wrong or outdated is deleted or rewritten in place, with its INDEX line. A wrong lesson does more harm than a missing one. Keep INDEX.md under 60 lines: merge related lessons before adding more. `[Rule · Judgment]`
+- **Lessons hold no secrets, PII or customer data** (§5). `[Rule · Judgment]`
 - **Out-of-scope bugs: fix them now, in sequence.** Announce the bug in one line. Commit WIP on the current branch, branch `fix/<bug>` from main, fix it, PR, merge, then switch back and rebase the current branch onto main. Mention the fix in the summary. `[Rule · Judgment]`
 
 ## 5. Secrets, config and data
@@ -82,6 +95,8 @@ Plugin commands are namespaced as `/project-format-toolkit:<name>`. Trigger phra
 | `/project-format-toolkit:build` | "build this with the team", "use the agent team" | Runs the agents for one change: architect plans, you approve, coder/test-writer/designer build in parallel, pr-reviewer and security-scanner review (max 2 fix rounds), then PR, scribe logs, CI and squash-merge. Stops and asks on any blocker |
 | `/project-format-toolkit:sync-rules` | (explicit only) | Updates this file and the copied gate scripts to the installed project-format-toolkit version |
 | `/project-format-toolkit:project-starter` | (explicit only) | Scaffolds a new project (interview, then files, then gates) |
+
+**Plugin hook:** in every project where the plugin is enabled, a SessionStart hook prints `~/.claude/lessons/INDEX.md` (§4). It says nothing if the file doesn't exist.
 
 **Agents** (they start cold and report back; review agents never edit, and build agents write only the paths their task assigns):
 - `architect` turns a request into a plan: files with one owner agent each, interfaces, tests needed, risks, branch name and PR title. Read-only. Use before a multi-file change.
