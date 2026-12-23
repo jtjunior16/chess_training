@@ -56,6 +56,32 @@ main {
 .show-mate-n[hidden] {
   display: none;
 }
+/* Colour code (specs/colour_code_spec.md): the layer sits between the board and the pieces. */
+.cg-wrap svg.cc-under,
+.cg-wrap svg.cc-over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* pieces are 2 */
+  pointer-events: none;
+}
+.cg-wrap svg.cc-over {
+  z-index: 3; /* dots, at the squares' edges, over the pieces */
+}
+.colour-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.colour-code label {
+  cursor: pointer;
+  user-select: none;
+}
+.colour-code select {
+  font-size: 0.9rem;
+  padding: 0.2rem;
+}
 .auto-next {
   cursor: pointer;
   user-select: none;

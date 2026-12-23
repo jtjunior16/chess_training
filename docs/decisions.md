@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-23: Colour code shades and dot placement
+Asked: The user named the piece colours (queen red, rook purple, bishop blue, knight green, pawn yellow); the spec asks for shades that stay distinct for colour-blind players. Where do dots go so pieces don't hide them?
+Chose (Claude, flagged in the PR): The named hues, with lightness and chroma found by a scripted search so every pair passes the dataviz checker (queen #961d00, rook #6813a3, bishop #66a3e5, knight #71c17b, pawn #f7e862; king #b6671c, the placeholder orange). Dots go over the pieces at the squares' top and bottom edges, each piece type in a fixed place; fills and rings stay under the pieces.
+Why: On a board any two colours can touch, so every pair must be distinguishable, not just neighbours in a list. Hand-picked bright versions of the named hues failed for red-green colour blindness; the passing shades separate by brightness. Under the pieces, dots at the edges hid behind piece bases. The fixed place per type gives a second cue besides colour.
+
 ## 2026-12-23: Colour code: a switch for every mode that colours attacked squares (specs/colour_code_spec.md)
 Asked: The user asked for a "colour code mode" that colours the squares the player's pieces attack, one colour per piece type, stopping at the first piece hit (line of sight). Claude asked how to show squares hit by several pieces, and whether this is a third mode or a switch.
 Chose (user): A switch that works in every mode (option A), with three styles the player can switch between: dots per attacker, the strongest attacker's colour, and an even split of the square among the attackers' colours. Also a choice of whose attacks: mine, the opponent's or both. Claude proposed showing the opponent as rings in Both, and the user agreed to try it. The spec is written in the dev tab.

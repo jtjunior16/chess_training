@@ -394,3 +394,13 @@ def test_show_mate_number_box_starts_checked_and_levels_stay(client):
     tag = html[html.rindex("<input", 0, start) : html.index(">", start)]
     assert "checked" in tag
     assert 'id="levels"' in html
+
+
+def test_colour_code_controls_sit_under_the_board(client):
+    """Colour code (specs/colour_code_spec.md): the switch, three styles and three sides."""
+    html = client.get("/").text
+    board_col = html[html.index('class="board-col"') : html.index('class="side"')]
+    assert 'id="cc-on"' in board_col
+    for value in ("dots", "strongest", "split", "mine", "theirs", "both"):
+        assert f'<option value="{value}">' in board_col
+    assert client.get("/static/colour_code.js").status_code == 200

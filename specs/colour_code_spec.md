@@ -1,8 +1,8 @@
 # Feature spec: Colour code (attacked squares on the board)
 
-**Last revised:** 2026-12-23T13:40-08:00
+**Last revised:** 2026-12-23T13:53-08:00
 
-**Status: ready** (written in the dev tab from the user's decisions of 2026-12-23; every open question has a placeholder to build with)
+**Status: in progress** (everything under Decided is built; the open questions run on their placeholders; written in the dev tab from the user's decisions of 2026-12-23)
 
 > For Claude Code. The user decided this spec in the dev tab, not the design chat (the user's choice, 2026-12-23). The design chat may refine it later. Implement what's under **Decided**. Do **not** pick answers for anything under **Open questions**: use the stated placeholder, make it easy to change, and flag it. Record each decision below in the project's decision log (Question → Choice → Why).
 
