@@ -385,3 +385,12 @@ def test_both_pages_have_the_close_app_button(path):
     nav = html[html.index('<nav class="tabs"') : html.index("</nav>")]
     assert 'id="close-app"' in nav
     assert '<script type="module" src="/static/close_app.js"></script>' in html
+
+
+def test_show_mate_number_box_starts_checked_and_levels_stay(client):
+    """Hiding N while solving is opt-in; the level checkboxes are still there."""
+    html = client.get("/").text
+    start = html.index('id="show-mate-n"')
+    tag = html[html.rindex("<input", 0, start) : html.index(">", start)]
+    assert "checked" in tag
+    assert 'id="levels"' in html

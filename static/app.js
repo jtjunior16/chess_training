@@ -54,6 +54,19 @@ function retry() {
 
 // Auto-next (the user's request, 2026-12-18): after a solve, load the next puzzle on its own.
 // A wrong move never moves on by itself: the solution stays up until "Next puzzle".
+// "Show the mate-in number" (the user's request, 2026-12-23): when off, the page hides N while the
+// puzzle runs (a class on <body> switches each text to its N-free version) and says it once the
+// puzzle ends. The level checkboxes are unaffected. Remembered in this browser.
+const SHOW_N_KEY = "chess_training.showMateNumber";
+
+function applyShowMateNumber() {
+  document.body.classList.toggle("hide-mate-n", !$("show-mate-n").checked);
+}
+
+// A text with N, and its version without; CSS shows one or the other.
+const withN = (shown, hidden) =>
+  `<span class="mate-n">${shown}</span><span class="mate-alt">${hidden}</span>`;
+
 function cancelAutoNext() {
   clearTimeout(autoNextTimer);
   autoNextTimer = null;
@@ -278,7 +291,7 @@ function startMate() {
   $("meta").textContent = puzzle.last_move_san ? `Last move: ${puzzle.last_move_san}` : "";
   const badge = document.createElement("span");
   badge.className = `turn turn-${puzzle.turn}`;
-  badge.textContent = `${sideName(puzzle.turn)} to move: Mate in ${puzzle.mate_in}`;
+  badge.innerHTML = `${sideName(puzzle.turn)} to move: ${withN(`Mate in ${puzzle.mate_in}`, "find the checkmate")}`;
   $("prompt").replaceChildren(badge);
   setBoard(puzzle.fen, puzzle.turn, puzzle.dests);
 }
@@ -308,7 +321,7 @@ async function onMateMove(orig, dest) {
     movesSoFar.push(r.move.uci, r.reply.uci);
     $("result").innerHTML = `<p class="verdict good"><b>${escapeHtml(r.move.san)}</b>: correct.
       ${sideName(opponent)} replies <b>${escapeHtml(r.reply.san)}</b>.</p>
-      <p class="small">Mate in ${r.moves_left} more.</p>`;
+      <p class="small">${withN(`Mate in ${r.moves_left} more.`, "Keep going.")}</p>`;
     // Let the player's move land before the reply is played.
     setTimeout(() => {
       if (token !== boardToken) return;
@@ -318,11 +331,13 @@ async function onMateMove(orig, dest) {
     return;
   }
   mateOver = true;
+  // The puzzle is over, so N is no secret now: the prompt shows it whatever the setting.
+  $("prompt").querySelector(".turn").textContent = `${sideName(puzzle.turn)} to move: Mate in ${puzzle.mate_in}`;
   offerAnalysis({ startFen: puzzle.fen, beforeFen: mateFen, yourMove: r.move.uci, pov: puzzle.turn });
   if (r.status === "solved") {
     // PLACEHOLDER (open question "What the page shows after a solve"): "Solved" and the moves.
     setBoard(r.fen, opponent, null, squares(r.move.uci));
-    $("result").innerHTML = `<p class="verdict good"><b>Solved!</b></p>
+    $("result").innerHTML = `<p class="verdict good"><b>Solved!</b>${withN("", ` It was a mate in ${puzzle.mate_in}.`)}</p>
       <p class="line">${escapeHtml(r.moves_played)}</p>`;
     if ($("auto-next").checked) {
       const solved = puzzle.id;
@@ -337,7 +352,7 @@ async function onMateMove(orig, dest) {
   setBoard(r.fen, puzzle.turn, null);
   cg.setAutoShapes([{ orig: r.expected.uci.slice(0, 2), dest: r.expected.uci.slice(2, 4), brush: "green" }]);
   $("result").innerHTML = `<p class="verdict bad"><b>${escapeHtml(r.move.san)}</b>: not the
-    solution. The right move was <b>${escapeHtml(r.expected.san)}</b> (green arrow).</p>
+    solution. The right move was <b>${escapeHtml(r.expected.san)}</b> (green arrow).${withN("", ` It was a mate in ${puzzle.mate_in}.`)}</p>
     <p>Solution: <span class="line">${escapeHtml(r.solution_text)}</span></p>`;
 }
 
@@ -352,6 +367,7 @@ function setMode(next) {
     $(id).setAttribute("aria-pressed", String(mode === m));
   }
   $("levels").hidden = mode !== "mate";
+  $("show-mate-n-label").hidden = mode !== "mate";
   $("auto-next-label").hidden = mode !== "mate";
   $("show-all-label").hidden = true;
   $("title").textContent = mode === "mate" ? "Find the checkmate" : "Find the best move";
@@ -365,6 +381,12 @@ $("mode-best").addEventListener("click", () => mode !== "best" && setMode("best"
 $("mode-mate").addEventListener("click", () => mode !== "mate" && setMode("mate"));
 $("show-all").addEventListener("change", () => result && drawArrows());
 $("auto-next").addEventListener("change", () => !$("auto-next").checked && cancelAutoNext());
+$("show-mate-n").checked = localStorage.getItem(SHOW_N_KEY) !== "false"; // on unless turned off
+applyShowMateNumber();
+$("show-mate-n").addEventListener("change", () => {
+  localStorage.setItem(SHOW_N_KEY, String($("show-mate-n").checked));
+  applyShowMateNumber();
+});
 $("retry").addEventListener("click", retry);
 $("analyze").addEventListener("click", () => {
   if (!analyzeWith || analysis.isActive()) return;

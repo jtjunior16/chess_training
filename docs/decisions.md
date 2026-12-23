@@ -1,6 +1,11 @@
 # Decisions
 _Newest first. One entry per decision: what was asked, what we chose, why. Never edit old entries. Add a new one that supersedes them._
 
+## 2026-12-23: Checkmate mode can hide the mate-in number while solving
+Asked: The user wants to solve mate puzzles without knowing how many moves the mate takes, as an option, while keeping the level checkboxes (Mate in 1 to 5+).
+Chose (user, after Claude's plan): A "Show the mate-in number" checkbox, on by default and remembered in the browser. Off, every text that gives N away is replaced while solving; N is revealed once the puzzle ends (solved or failed).
+Why: Knowing N narrows the search, and the user wants that harder mode sometimes, not always. Revealing N at the end keeps the feedback. This settles part of mate_mode_spec's open question "what the page shows before a move", so the design chat should fold it in.
+
 ## 2026-12-23: Sync to universal-rules v1.9 (cross-project lessons)
 Asked: The user built a cross-project lessons system into the project-format-toolkit plugin (v1.9), so discoveries in one project reach the next, and ran sync-rules here.
 Chose (user): Take v1.9 in full: every PR body gets a `## Lessons for other projects` section, checked by CI (`skip-lessons` label to skip); accepted lessons go to `~/.claude/lessons/`, which this project's settings now let Claude write without a prompt (the user approved the two permissions). CLAUDE.md records `Repo visibility: public`, read from GitHub.
